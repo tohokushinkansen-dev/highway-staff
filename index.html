@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="高速スタフ" />
-  <meta name="theme-color" content="#4f8134" />
+  <meta name="theme-color" content="#0f172a" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='26' fill='%234f8134'/%3E%3Crect x='16' y='22' width='96' height='84' rx='10' fill='%23ffffff'/%3E%3Crect x='16' y='22' width='96' height='22' rx='8' fill='%230e5a16'/%3E%3Ctext x='64' y='38' font-family='sans-serif' font-size='14' font-weight='900' fill='%23ffffff' text-anchor='middle'%3EHWY STAFF%3C/text%3E%3Ctext x='64' y='84' font-family='sans-serif' font-size='34' font-weight='900' fill='%231d4ed8' text-anchor='middle'%3E05.45%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%234f8134'/%3E%3Crect x='22' y='30' width='136' height='120' rx='14' fill='%23ffffff'/%3E%3Crect x='22' y='30' width='136' height='32' rx='10' fill='%230e5a16'/%3E%3Ctext x='90' y='52' font-family='sans-serif' font-size='20' font-weight='900' fill='%23ffffff' text-anchor='middle'%3EHWY STAFF%3C/text%3E%3Ctext x='90' y='118' font-family='sans-serif' font-size='48' font-weight='900' fill='%231d4ed8' text-anchor='middle'%3E05.45%3C/text%3E%3C/svg%3E" />
   <title>高速道路 運転時刻表（電子スタフ） Ver 0.71a</title>
@@ -32,7 +32,7 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    :root { --dock-h: 64px; }
+    :root { --dock-h: 72px; }
     html, body {
       margin: 0; padding: 0; width: 100%; overflow-x: hidden;
       font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
@@ -87,13 +87,13 @@
     }
     #app-topbar { padding-top: 8px; }
 
-    /* 上部常時固定コックピットドック（自動スクロール時も確実に画面上端へ固定） */
+    /* 上部常時固定コックピットドック（iPhone Dynamic Island回避＋下部重なり防止） */
     #fixed-cockpit-dock {
       position: fixed; top: 0; left: 50%; transform: translateX(-50%);
       width: 100%; z-index: 45;
-      padding-top: env(safe-area-inset-top);
+      padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
       background: #0f172a;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.38);
       transition: max-width 0.15s ease;
     }
     .staff-table tr { scroll-margin-top: var(--dock-h); }
@@ -164,7 +164,7 @@
       width: 38px; height: 8px; border-top-width: 3px; border-bottom-width: 3px;
     }
 
-    /* スマホ幅（compact: 〜540px）2x時：4列構成で絶対に改行・見切れしないサイズ */
+    /* スマホ幅（compact: 〜540px）2x時 */
     .scale-2x.density-compact .time-main {
       font-size: clamp(15px, 4.1vw, 19px);
       letter-spacing: -0.03em;
@@ -185,7 +185,7 @@
       padding: 8px 1.5px;
     }
 
-    /* タブレット幅（medium: 541px〜920px）2x時：4〜5列構成で十分な幅を確保 */
+    /* タブレット幅（medium: 541px〜920px）2x時 */
     .scale-2x.density-medium .time-main {
       font-size: clamp(17px, 2.8vw, 22px);
       letter-spacing: -0.02em;
@@ -200,7 +200,7 @@
       font-size: clamp(14px, 2.0vw, 16px);
     }
 
-    /* 全列強制ON時の2x安全スケール（狭い画面で全列表示しても時刻改行しない） */
+    /* 全列強制ON時の2x安全スケール */
     .scale-2x.force-all-on .time-main {
       font-size: clamp(11px, 1.7vw, 18px) !important;
       letter-spacing: -0.03em;
@@ -311,24 +311,24 @@
   </style>
 </head>
 <body class="theme-trvis">
-  <!-- ==================== 上部常時固定ドック（テレメトリ＋マニュアル打刻パネル） ==================== -->
+  <!-- ==================== 上部常時固定ドック（3連大型テレメトリ＋マニュアル打刻パネル） ==================== -->
   <div id="fixed-cockpit-dock">
-    <!-- 常時テレメトリバー（キロ程・次まで残距離・現在速度） -->
-    <div id="always-telemetry-bar" class="bg-slate-900 text-white px-2.5 py-1.5 border-b border-slate-700 flex items-center justify-between gap-2">
-      <div class="flex items-baseline gap-1 min-w-0 nowrap-cell">
-        <span class="text-[11px] text-slate-400 font-bold shrink-0">現在KP</span>
-        <strong id="tm-cur-kp" class="dia-num text-xl sm:text-2xl font-black text-cyan-300">357.1</strong>
-        <span class="text-[11px] text-slate-400">kp</span>
+    <!-- 常時テレメトリバー（iPad大型3連ボックス・iPhone Dynamic Island回避済） -->
+    <div id="always-telemetry-bar" class="bg-slate-950 text-white px-2 sm:px-3 py-1.5 sm:py-2 border-b border-slate-700 grid grid-cols-3 gap-1.5 sm:gap-3 items-stretch">
+      <div class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5 flex items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 nowrap-cell">
+        <span class="text-[10px] sm:text-base text-slate-300 font-bold shrink-0">現在KP</span>
+        <strong id="tm-cur-kp" class="dia-num text-lg sm:text-4xl font-black text-cyan-300 leading-none">357.1</strong>
+        <span class="text-[10px] sm:text-sm text-slate-400 font-bold">kp</span>
       </div>
-      <div id="tm-rem-box" class="flex items-baseline gap-1 px-2 py-0.5 rounded bg-white/10 min-w-0 nowrap-cell">
-        <span class="text-[11px] text-amber-300 font-bold shrink-0">次まで</span>
-        <strong id="tm-rem-dist" class="dia-num text-xl sm:text-2xl font-black text-amber-300">3.2</strong>
-        <span class="text-[11px] text-amber-200">km</span>
+      <div id="tm-rem-box" class="bg-amber-950/50 border border-amber-500/50 rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5 flex items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 nowrap-cell">
+        <span class="text-[10px] sm:text-base text-amber-300 font-bold shrink-0">次まで</span>
+        <strong id="tm-rem-dist" class="dia-num text-lg sm:text-4xl font-black text-amber-300 leading-none">3.2</strong>
+        <span class="text-[10px] sm:text-sm text-amber-200 font-bold">km</span>
       </div>
-      <div class="flex items-baseline gap-1 shrink-0 nowrap-cell">
-        <span class="text-[11px] text-slate-400 font-bold">速度</span>
-        <strong id="tm-cur-spd" class="dia-num text-2xl sm:text-3xl font-black text-emerald-400">--</strong>
-        <span class="text-[11px] text-slate-400">km/h</span>
+      <div class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5 flex items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 nowrap-cell">
+        <span class="text-[10px] sm:text-base text-slate-300 font-bold shrink-0">速度</span>
+        <strong id="tm-cur-spd" class="dia-num text-xl sm:text-4xl font-black text-emerald-400 leading-none">--</strong>
+        <span class="text-[10px] sm:text-sm text-slate-400 font-bold">km/h</span>
       </div>
     </div>
 
@@ -1196,11 +1196,14 @@
       const dock = document.getElementById('fixed-cockpit-dock');
       const shell = document.getElementById('app-shell');
       if (!dock || !shell) return;
-      requestAnimationFrame(() => {
-        const h = dock.offsetHeight || 54;
-        shell.style.paddingTop = h + 'px';
-        document.documentElement.style.setProperty('--dock-h', (h + 14) + 'px');
-      });
+      const applyH = () => {
+        const h = dock.getBoundingClientRect().height || dock.offsetHeight || 64;
+        shell.style.paddingTop = Math.ceil(h) + 'px';
+        document.documentElement.style.setProperty('--dock-h', (Math.ceil(h) + 12) + 'px');
+      };
+      applyH();
+      requestAnimationFrame(applyH);
+      setTimeout(applyH, 120);
     }
 
     function applyDeviceShellWidth() {
@@ -1326,16 +1329,16 @@
         spdEl.textContent = curSpdText;
         const numSpd = Number(curSpdText);
         if (!isNaN(numSpd) && state.gps.enabled && numSpd >= curLimit + 15) {
-          spdEl.className = 'dia-num text-2xl sm:text-3xl font-black text-amber-400';
+          spdEl.className = 'dia-num text-xl sm:text-4xl font-black text-amber-400 leading-none';
         } else {
-          spdEl.className = 'dia-num text-2xl sm:text-3xl font-black text-emerald-400';
+          spdEl.className = 'dia-num text-xl sm:text-4xl font-black text-emerald-400 leading-none';
         }
       }
       if (remBox) {
         const orbisNear = nextRow && nextRow.node.isOrbis && remKm <= 2.0;
         remBox.className = orbisNear
-          ? 'flex items-baseline gap-1 px-2 py-0.5 rounded bg-rose-600 text-white gps-pulse min-w-0 nowrap-cell'
-          : 'flex items-baseline gap-1 px-2 py-0.5 rounded bg-white/10 min-w-0 nowrap-cell';
+          ? 'bg-rose-600 border border-yellow-300 text-white rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5 flex items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 nowrap-cell gps-pulse'
+          : 'bg-amber-950/50 border border-amber-500/50 rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5 flex items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 nowrap-cell';
       }
     }
 
@@ -2822,6 +2825,9 @@
       const dock = document.getElementById('fixed-cockpit-dock');
       if (dock && typeof ResizeObserver !== 'undefined') {
         new ResizeObserver(() => syncFixedDockLayout()).observe(dock);
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => syncFixedDockLayout());
       }
 
       window.addEventListener('resize', () => {
