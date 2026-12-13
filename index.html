@@ -215,6 +215,17 @@
     @keyframes gpsPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
     .gps-pulse { animation: gpsPulse 1.4s ease-in-out infinite; }
 
+    /* 回避策②：手動スクロール一時停止中に表示する「📍 現在地へ戻る」フローティングボタン */
+    #btn-resume-autoscroll {
+      position: fixed;
+      right: 14px;
+      bottom: 84px;
+      z-index: 46;
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.45);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    #btn-resume-autoscroll:active { transform: scale(0.95); }
+
     /* 下部固定「注意事項」ドロワー */
     #trvis-fixed-notice {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -244,8 +255,8 @@
 <body class="theme-trvis">
   <!-- ==================== 上部常時固定ドック（3連大型テレメトリ＋マニュアル打刻パネル） ==================== -->
   <div id="fixed-cockpit-dock">
-    <!-- 常時テレメトリバー（キロ程 xxx.x k 表記統一） -->
-    <div id="always-telemetry-bar" class="bg-slate-950 text-white px-2 sm:px-3 py-1.5 sm:py-2 border-b border-slate-700 grid grid-cols-3 gap-1.5 sm:gap-3 items-stretch">
+    <!-- 回避策④：常時テレメトリバー（タップで現在目標地点のクイック編集モーダルを開く） -->
+    <div id="always-telemetry-bar" onclick="openQuickTargetEditModal()" title="タップして現在の目標地点をクイック編集" class="cursor-pointer bg-slate-950 text-white px-2 sm:px-3 py-1.5 sm:py-2 border-b border-slate-700 grid grid-cols-3 gap-1.5 sm:gap-3 items-stretch hover:bg-slate-900/90 transition-colors">
       <div class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5 flex items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 nowrap-cell">
         <span class="text-[10px] sm:text-base text-slate-300 font-bold shrink-0">キロ程</span>
         <strong id="tm-cur-kp" class="dia-num text-lg sm:text-4xl font-black text-cyan-300 leading-none">332.4</strong>
@@ -840,6 +851,12 @@
   <!-- トースト通知 -->
   <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg no-print"></div>
 
+  <!-- 回避策②：自動スクロール一時停止中の即座復帰フローティングボタン -->
+  <button id="btn-resume-autoscroll" type="button" onclick="resumeAutoScrollNow()" class="hidden no-print px-3.5 py-2.5 rounded-full bg-sky-600 hover:bg-sky-500 text-white font-black text-xs sm:text-sm border-2 border-sky-200 flex items-center gap-1.5 dia-num">
+    <span>📍 現在地へ戻る</span>
+    <span id="resume-countdown-badge" class="px-1.5 py-0.5 rounded-full bg-black/30 text-amber-200 text-[11px] font-extrabold">12s</span>
+  </button>
+
   <script>
     // =========================================================================
     // 1. フォールバックDB（仙台宮城発着サンプルを含む安全起動用）
@@ -921,7 +938,9 @@
         progressDist: 0, nextIdx: -1, remToNextKm: 0, etaDeltaSec: 0, lastScrollIdx: -1,
         originStarted: false,
         lowSpeedSinceSec: null,
-        holdingNodeId: null
+        holdingNodeId: null,
+        manualHoldUntilMs: 0,
+        pendingScrollIdx: -1
       },
       relay: {
         drawerOpen: false,
@@ -1989,10 +2008,67 @@
     }
 
     function scrollToRowIndex(idx) {
+      if (idx == null || idx < 0) return;
+      // 回避策③：地点編集モーダルを開いている間は自動スクロールを完全ロック
+      const modal = document.getElementById('edit-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        state.gps.pendingScrollIdx = idx;
+        return;
+      }
+      // 回避策①：手動スクロールのクールダウン期間中は自動スクロールを一時停止
+      if (isManualScrollPaused()) {
+        state.gps.pendingScrollIdx = idx;
+        updateResumeAutoScrollButton();
+        return;
+      }
+      state.gps.pendingScrollIdx = -1;
       requestAnimationFrame(() => {
         const el = document.getElementById(`staff-row-${idx}`);
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
+    }
+
+    const MANUAL_SCROLL_COOLDOWN_MS = 12000;
+
+    function isManualScrollPaused() {
+      return Date.now() < (state.gps.manualHoldUntilMs || 0);
+    }
+
+    function pauseAutoScrollForManualInput() {
+      if (currentTab !== 'staff') return;
+      if (!state.gps.enabled && state.relay.mode !== 'receiver' && !state.manual.enabled) return;
+      state.gps.manualHoldUntilMs = Date.now() + MANUAL_SCROLL_COOLDOWN_MS;
+      updateResumeAutoScrollButton();
+    }
+
+    function resumeAutoScrollNow() {
+      state.gps.manualHoldUntilMs = 0;
+      updateResumeAutoScrollButton();
+      const target = state.gps.pendingScrollIdx >= 0 ? state.gps.pendingScrollIdx : getActiveRowIndex();
+      if (target >= 0) {
+        scrollToRowIndex(target);
+        showToast('現在位置への自動追従を再開しました');
+      }
+    }
+
+    function updateResumeAutoScrollButton() {
+      const btn = document.getElementById('btn-resume-autoscroll');
+      const badge = document.getElementById('resume-countdown-badge');
+      if (!btn) return;
+      const remMs = (state.gps.manualHoldUntilMs || 0) - Date.now();
+      const hasTracker = state.gps.enabled || state.relay.mode === 'receiver' || state.manual.enabled;
+      const show = currentTab === 'staff' && hasTracker && remMs > 0;
+      btn.classList.toggle('hidden', !show);
+      if (show && badge) {
+        badge.textContent = `${Math.max(1, Math.ceil(remMs / 1000))}s`;
+      }
+    }
+
+    // 回避策④：上部固定ドックのテレメトリタップで現在目標地点をクイック編集
+    function openQuickTargetEditModal() {
+      if (!state.computedRows.length) return;
+      const idx = Math.max(0, Math.min(state.computedRows.length - 1, getActiveRowIndex()));
+      openEditModal(idx);
     }
 
     // =========================================================================
@@ -2826,16 +2902,16 @@
       document.getElementById('modal-spd-wrap').classList.toggle('hidden', r.isOrigin);
       document.getElementById('edit-modal').classList.remove('hidden');
     }
-
-    function setModalStop(min) {
-      const inp = document.getElementById('modal-stop-min');
-      if (inp && !inp.disabled) inp.value = min;
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.add('hidden');
+      state.editingIdx = -1;
+      // 回避策③：モーダル閉鎖後に保留中の自動スクロールがあれば反映
+      if (state.gps.pendingScrollIdx >= 0 && !isManualScrollPaused()) {
+        const pIdx = state.gps.pendingScrollIdx;
+        state.gps.pendingScrollIdx = -1;
+        scrollToRowIndex(pIdx);
+      }
     }
-    function setModalSegSpd(spd) {
-      const inp = document.getElementById('modal-seg-spd');
-      if (inp && !inp.disabled) inp.value = spd === '' ? '' : spd;
-    }
-    function closeEditModal() { document.getElementById('edit-modal').classList.add('hidden'); state.editingIdx = -1; }
 
     function saveEditModal() {
       const r = state.computedRows[state.editingIdx];
@@ -3276,7 +3352,8 @@
       }
 
       updateAlwaysTelemetry();
-      if (state.gps.lastScrollIdx !== bestNextIdx || state.scheduleMode !== '1') {
+      // 回避策③：1Hz毎の強制スクロールを廃止し、目標地点変更時のみスクロール
+      if (state.gps.lastScrollIdx !== bestNextIdx) {
         state.gps.lastScrollIdx = bestNextIdx;
         renderStaff();
         if (document.getElementById('chk-gps-autoscroll')?.checked && currentTab === 'staff') {
@@ -4263,6 +4340,19 @@
         if (currentTab === 'log') renderLogPanel();
       });
 
+      // 回避策①：ユーザーによるスクロール・タッチ・ホイール操作を検知して一時停止
+      const onUserScrollIntent = () => pauseAutoScrollForManualInput();
+      window.addEventListener('touchstart', onUserScrollIntent, { passive: true });
+      window.addEventListener('touchmove', onUserScrollIntent, { passive: true });
+      window.addEventListener('wheel', onUserScrollIntent, { passive: true });
+      window.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' || e.pointerType === 'touch' || e.pointerType === 'pen') {
+          if (!e.target.closest('#btn-resume-autoscroll') && !e.target.closest('#fixed-cockpit-dock')) {
+            pauseAutoScrollForManualInput();
+          }
+        }
+      }, { passive: true });
+
       setInterval(() => {
         const nowStr = formatHHMMSS(getNowSec());
         const msClk = document.getElementById('ms-live-clock');
@@ -4271,6 +4361,17 @@
         if (msClk) msClk.textContent = nowStr;
         if (topClk) topClk.textContent = nowStr;
         if (timsClk) timsClk.textContent = nowStr;
+
+        // 回避策①・②：一時停止カウントダウン更新とクールダウン満了時の自動追従復帰
+        const paused = isManualScrollPaused();
+        updateResumeAutoScrollButton();
+        if (!paused && state.gps.pendingScrollIdx >= 0) {
+          const pIdx = state.gps.pendingScrollIdx;
+          state.gps.pendingScrollIdx = -1;
+          if (document.getElementById('chk-gps-autoscroll')?.checked && currentTab === 'staff') {
+            scrollToRowIndex(pIdx);
+          }
+        }
 
         if (!state.gps.enabled && state.relay.mode !== 'receiver' && state.manual.enabled) {
           updateAlwaysTelemetry();
