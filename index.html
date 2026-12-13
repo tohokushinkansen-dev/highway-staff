@@ -9,9 +9,10 @@
   <meta name="apple-mobile-web-app-title" content="高速スタフ" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='26' fill='%234f8134'/%3E%3Crect x='16' y='22' width='96' height='84' rx='10' fill='%23ffffff'/%3E%3Crect x='16' y='22' width='96' height='22' rx='8' fill='%230e5a16'/%3E%3Ctext x='64' y='38' font-family='sans-serif' font-size='14' font-weight='900' fill='%23ffffff' text-anchor='middle'%3EHWY STAFF%3C/text%3E%3Ctext x='64' y='84' font-family='sans-serif' font-size='34' font-weight='900' fill='%231d4ed8' text-anchor='middle'%3E08.00%3C/text%3E%3C/svg%3E" />
-  <title>高速道路 運転時刻表（電子スタフ） Ver 0.80a</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='26' fill='%234f8134'/%3E%3Crect x='16' y='22' width='96' height='84' rx='10' fill='%23ffffff'/%3E%3Crect x='16' y='22' width='96' height='22' rx='8' fill='%230e5a16'/%3E%3Ctext x='64' y='38' font-family='sans-serif' font-size='14' font-weight='900' fill='%23ffffff' text-anchor='middle'%3EHWY STAFF%3C/text%3E%3Ctext x='64' y='84' font-family='sans-serif' font-size='34' font-weight='900' fill='%231d4ed8' text-anchor='middle'%3E08.10%3C/text%3E%3C/svg%3E" />
+  <title>高速道路 運転時刻表（電子スタフ） Ver 0.81</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="routes_db.js"></script>
   <style>
     @font-face {
@@ -56,7 +57,6 @@
       font-weight: 700;
       letter-spacing: 0.02em;
     }
-    /* DiaPro専用鉄道記号（通過矢印 ↓ / 当駅止まり二重線 = / 列車種別PUAグリフ等） */
     .diapro-sym {
       font-family: 'DiaProStaff', "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
       font-weight: 400;
@@ -309,7 +309,7 @@
           <span id="topbar-badge" class="px-2 py-0.5 rounded bg-black/25 font-black text-xs tracking-wider shrink-0">STAFF</span>
           <div class="min-w-0">
             <div id="topbar-title" class="font-extrabold text-sm sm:text-base tracking-wide truncate">みちのく高速 1号（仙台宮城→盛岡南）</div>
-            <div id="topbar-sub" class="text-[10px] opacity-85 leading-tight truncate">Ver 0.80a 読み込み中...</div>
+            <div id="topbar-sub" class="text-[10px] opacity-85 leading-tight truncate">Ver 0.81 読み込み中...</div>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -373,6 +373,7 @@
 
       <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
         <button id="btn-gps-toggle" onclick="toggleGPS()" class="px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-slate-200 text-slate-700 border border-slate-300">🛰️ GPS: OFF</button>
+        <button id="btn-relay-toggle" onclick="toggleRelayDrawer()" class="px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-indigo-100 text-indigo-900 border border-indigo-300">📡 GPS中継: OFF</button>
         <button id="btn-log-toggle" onclick="toggleLogRecording()" class="px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-slate-200 text-slate-700 border border-slate-300">⏺ LOG: OFF</button>
         <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-amber-100 text-amber-950 border border-amber-400 cursor-pointer select-none">
           <input id="chk-manual-bar" type="checkbox" onchange="toggleManualPanel(this.checked)" class="rounded accent-amber-600" />
@@ -392,8 +393,53 @@
       </label>
     </div>
 
-    <!-- GPSテレメトリバー（GPS ON時に展開） -->
-    <div id="gps-bar" class="hidden no-print mx-2 mt-2 p-2 rounded-lg bg-sky-950 text-sky-50 border border-sky-700 text-xs">
+    <!-- ==================== Ver 0.81 新設：スマホ → iPad リアルタイムGPS中継パネル ==================== -->
+    <div id="gps-relay-panel" class="hidden no-print mx-2 mt-2 p-2.5 rounded-xl bg-indigo-950 text-indigo-50 border border-indigo-600 text-xs space-y-2 shadow-md">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <span class="px-2 py-0.5 rounded bg-indigo-500 text-white font-black text-[11px]">0円外部GPS</span>
+          <strong class="text-sm text-white">スマホ → iPad リアルタイムGPS中継（WebRTC P2P）</strong>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-relay-off" onclick="setRelayMode('off')" class="px-2.5 py-1 rounded bg-slate-700 text-white font-bold text-[11px]">OFF</button>
+          <button id="btn-relay-sender" onclick="setRelayMode('sender')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px]">📡 送信モード (親機/Pixel)</button>
+          <button id="btn-relay-receiver" onclick="setRelayMode('receiver')" class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-[11px]">📲 受信モード (子機/iPad)</button>
+        </div>
+      </div>
+
+      <!-- 送信モード（親機）UI -->
+      <div id="relay-sender-ui" class="hidden p-2 rounded-lg bg-black/35 border border-emerald-500/50 space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-emerald-300 font-bold">iPad側に入力する4桁コード:</span>
+            <input id="inp-relay-send-code" type="text" maxlength="4" pattern="[0-9]*" value="4821" class="w-20 rounded bg-slate-900 border border-emerald-400 text-amber-300 font-black text-lg text-center dia-num px-1 py-0.5" />
+            <button onclick="restartRelaySender()" class="px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px]">コード再設定</button>
+          </div>
+          <button onclick="sendRelayTestPing()" class="px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px]">🧪 テスト座標を1回送信</button>
+        </div>
+        <div id="relay-sender-status" class="text-[11px] text-emerald-200 dia-num">待機中...</div>
+      </div>
+
+      <!-- 受信モード（子機）UI -->
+      <div id="relay-receiver-ui" class="hidden p-2 rounded-lg bg-black/35 border border-sky-500/50 space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-sky-300 font-bold">スマホ側の4桁コードを入力:</span>
+            <input id="inp-relay-recv-code" type="text" maxlength="4" pattern="[0-9]*" placeholder="4821" value="4821" class="w-20 rounded bg-slate-900 border border-sky-400 text-amber-300 font-black text-lg text-center dia-num px-1 py-0.5" />
+            <button onclick="connectRelayReceiver()" class="px-3 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs">🔗 接続</button>
+          </div>
+          <span class="text-[11px] text-sky-200">※接続中はiPad内蔵の低精度Wi-Fi位置を自動ブロックします</span>
+        </div>
+        <div id="relay-receiver-status" class="text-[11px] text-sky-200 dia-num">未接続（コードを入力して「接続」を押してください）</div>
+      </div>
+
+      <div class="text-[11px] text-indigo-200/90">
+        💡 <strong>使い方</strong>：Pixel 11のテザリングにiPadを接続 → Pixelで「📡 送信モード」、iPadで「📲 受信モード」にして同じ4桁コードで繋ぐと、Pixelの1Hz高精度GPS＆速度がiPadのスタフへそのまま流れます（費用0円）。
+      </div>
+    </div>
+
+    <!-- ==================== GPSテレメトリバー ＆ 受信診断インジケーター ==================== -->
+    <div id="gps-bar" class="hidden no-print mx-2 mt-2 p-2 rounded-lg bg-sky-950 text-sky-50 border border-sky-700 text-xs space-y-1.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <span class="inline-flex items-center gap-1 font-extrabold text-sky-300"><span class="w-2 h-2 rounded-full bg-emerald-400 gps-pulse"></span><span id="gps-mode-label">GPS測位中</span></span>
@@ -407,7 +453,27 @@
           <button id="btn-gps-sim" onclick="toggleGpsSim()" class="px-2 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px]">🧪 デモ走行</button>
         </div>
       </div>
-      <div id="gps-sim-controls" class="hidden mt-2 pt-2 border-t border-sky-800 flex items-center gap-2">
+
+      <!-- Ver 0.81 新設：GPS受信診断インジケーター（iPadの測位品質・速度信号・更新頻度チェック用） -->
+      <div id="gps-diag-box" class="pt-1.5 border-t border-sky-800/80 grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[11px] dia-num">
+        <div class="bg-black/30 rounded px-2 py-1">
+          <span class="text-sky-300/80">受信元:</span> <strong id="diag-source" class="text-white">待機中</strong>
+        </div>
+        <div class="bg-black/30 rounded px-2 py-1">
+          <span class="text-sky-300/80">精度:</span> <strong id="diag-acc" class="text-amber-300">未受信</strong>
+        </div>
+        <div class="bg-black/30 rounded px-2 py-1">
+          <span class="text-sky-300/80">車速信号:</span> <strong id="diag-spd" class="text-slate-300">--</strong>
+        </div>
+        <div class="bg-black/30 rounded px-2 py-1">
+          <span class="text-sky-300/80">更新鮮度:</span> <strong id="diag-age" class="text-cyan-300">--</strong>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-black/30 rounded px-2 py-1 truncate">
+          <span class="text-sky-300/80">座標:</span> <strong id="diag-coord" class="text-slate-200">--</strong>
+        </div>
+      </div>
+
+      <div id="gps-sim-controls" class="hidden pt-2 border-t border-sky-800 flex items-center gap-2">
         <span class="text-[11px] text-amber-300 font-bold shrink-0">仮想位置:</span>
         <input id="gps-sim-slider" type="range" min="0" max="1000" value="0" oninput="onGpsSimSlide(this.value)" class="flex-1 accent-amber-400" />
         <span id="gps-sim-dist" class="dia-num text-[11px] w-16 text-right">0.0 km</span>
@@ -593,7 +659,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="text-xs font-extrabold text-gray-700">📊 走行ログ記録 ＆ 道路版ダイヤグラム・区間統計解析</div>
-              <div id="log-status-text" class="text-[11px] text-gray-500">待機中（GPS ONまたはマニュアル打刻で記録されます）</div>
+              <div id="log-status-text" class="text-[11px] text-gray-500">待機中（GPS ON・GPS中継またはマニュアル打刻で記録されます）</div>
             </div>
             <div class="flex flex-wrap gap-1.5">
               <button id="btn-log-start2" onclick="toggleLogRecording()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">⏺ 記録開始</button>
@@ -615,7 +681,6 @@
             </div>
           </div>
 
-          <!-- 集計対象フェーズ切替（本線のみ / 全行程） -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-100 text-xs">
             <span class="font-bold text-gray-600">統計集計フィルタ:</span>
             <div class="flex items-center gap-1.5">
@@ -625,10 +690,9 @@
           </div>
         </div>
 
-        <!-- 全体サマリーカード -->
         <div id="log-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
-        <!-- 道路版運転ダイヤグラム（計画スジ vs 実績スジ・GPS軌跡・時刻差分ラベル） -->
+        <!-- 道路版運転ダイヤグラム -->
         <div class="bg-white rounded-xl p-3 border border-gray-200 shadow-sm space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -656,7 +720,7 @@
           <canvas id="hist-canvas" class="w-full h-52 block"></canvas>
         </div>
 
-        <!-- 新機能：区間ごとの平均速度 vs 規制速度 比較グラフ -->
+        <!-- 区間ごとの平均速度 vs 規制速度 比較グラフ -->
         <div class="bg-white rounded-xl p-3 border border-gray-200 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div class="text-xs font-extrabold text-gray-700">📉 区間ごとの実測平均速度 vs 規制速度 比較グラフ</div>
@@ -811,7 +875,8 @@
       ]]
     ];
 
-    const STORAGE_KEY = 'hwy_staff_v080a_state';
+    const STORAGE_KEY = 'hwy_staff_v081_state';
+    const RELAY_PREFIX = 'hwy-staff-gps-v1-';
     let HIGHWAYS = {};
     let JCT_CONNECTIONS = [];
     let NODE_MAP = {};
@@ -852,10 +917,22 @@
       gps: {
         enabled: false, watchId: null, simActive: false, simTimer: null,
         simProgressDist: 0, lat: null, lon: null, speedKmh: null,
+        accuracy: null, hasSpeedSensor: false, lastUpdateMs: 0, updateHz: 0, lastSource: 'none',
         progressDist: 0, nextIdx: -1, remToNextKm: 0, etaDeltaSec: 0, lastScrollIdx: -1,
         originStarted: false,
         lowSpeedSinceSec: null,
         holdingNodeId: null
+      },
+      relay: {
+        drawerOpen: false,
+        mode: 'off', // 'off' | 'sender' | 'receiver'
+        code: '4821',
+        peer: null,
+        conns: [],
+        recvConn: null,
+        reconnectTimer: null,
+        txCount: 0,
+        rxCount: 0
       },
       log: {
         recording: false, startedAt: null, speedSamples: [],
@@ -900,11 +977,6 @@
     }
     function round15(sec) { return Math.round(sec / 15) * 15; }
 
-    /**
-     * 時刻表の「着」「発(通)」欄専用フォーマット（DiaPro数字を純粋な数字部分のみに適用）
-     * - DiaProではピリオド `.` やスペースが「数字幅スペース」になるため、
-     *   時と分の区切りには数字幅スペースを活かしつつ、数字のみを .diapro-time-bold で包む
-     */
     function formatRailTime(sec, prevHour, forceHour, mode) {
       const fmt = mode || (document.getElementById('sel-time-fmt')?.value || '15s');
       let s = ((Math.round(sec) % 86400) + 86400) % 86400;
@@ -1167,8 +1239,8 @@
       const subEl = document.getElementById('topbar-sub');
       if (subEl) {
         subEl.textContent = (hasExt && window.HWY_DB_META)
-          ? `Ver 0.80a / DB:${window.HWY_DB_META.version}（${window.HWY_DB_META.phaseLabel}）`
-          : 'Ver 0.80a（フォールバック動作中・routes_db.js未検出）';
+          ? `Ver 0.81 / DB:${window.HWY_DB_META.version}（${window.HWY_DB_META.phaseLabel}）`
+          : 'Ver 0.81（フォールバック動作中・routes_db.js未検出）';
       }
       buildGraphIndex();
     }
@@ -1478,7 +1550,7 @@
           forwardSec = fallbackAct;
         }
 
-        if (!customPassEvents && state.gps.enabled && state.gps.nextIdx > lastStampedIdx && state.gps.originStarted) {
+        if (!customPassEvents && (state.gps.enabled || state.relay.mode === 'receiver') && state.gps.nextIdx > lastStampedIdx && state.gps.originStarted) {
           const nxt = baseRows[state.gps.nextIdx];
           const prv = baseRows[state.gps.nextIdx - 1];
           if (nxt && prv) {
@@ -1649,8 +1721,65 @@
     }
 
     // =========================================================================
-    // 7. 常時テレメトリバー ＆ 手動モード自動キロ程進行 ＆ マニュアル打刻パネル
+    // 7. 常時テレメトリバー ＆ GPS受信診断モニタ ＆ マニュアル打刻パネル
     // =========================================================================
+    function updateGpsDiagnosticUI() {
+      const g = state.gps;
+      const srcEl = document.getElementById('diag-source');
+      const accEl = document.getElementById('diag-acc');
+      const spdEl = document.getElementById('diag-spd');
+      const ageEl = document.getElementById('diag-age');
+      const crdEl = document.getElementById('diag-coord');
+      if (!srcEl) return;
+
+      if (!g.lastUpdateMs) {
+        srcEl.textContent = state.relay.mode === 'receiver' ? '📱 スマホ中継待機' : '端末GPS待機中';
+        accEl.textContent = '未受信';
+        accEl.className = 'text-amber-300';
+        spdEl.textContent = '--';
+        ageEl.textContent = '--';
+        crdEl.textContent = '--';
+        return;
+      }
+
+      const srcLabels = { gps: '🛰️ 端末内蔵GPS', relay: '📱 スマホ中継GPS', sim: '🧪 デモ走行' };
+      srcEl.textContent = srcLabels[g.lastSource] || g.lastSource;
+
+      if (g.accuracy != null && !isNaN(g.accuracy)) {
+        const acc = Math.round(g.accuracy);
+        if (acc <= 20) {
+          accEl.textContent = `±${acc}m (高精度GPS)`;
+          accEl.className = 'text-emerald-400';
+        } else if (acc <= 80) {
+          accEl.textContent = `±${acc}m (中精度)`;
+          accEl.className = 'text-amber-300';
+        } else {
+          accEl.textContent = `±${acc}m (Wi-Fi推定/低精度)`;
+          accEl.className = 'text-rose-400';
+        }
+      } else {
+        accEl.textContent = '不明 (低精度)';
+        accEl.className = 'text-amber-300';
+      }
+
+      if (g.hasSpeedSensor && g.speedKmh != null) {
+        spdEl.textContent = `${g.speedKmh.toFixed(1)} km/h (有効)`;
+        spdEl.className = 'text-emerald-400';
+      } else {
+        spdEl.textContent = 'なし (座標のみ)';
+        spdEl.className = 'text-amber-300';
+      }
+
+      const ageSec = Math.max(0, (Date.now() - g.lastUpdateMs) / 1000);
+      const hzTxt = g.updateHz > 0 ? ` (${g.updateHz.toFixed(1)}Hz)` : '';
+      ageEl.textContent = `${ageSec.toFixed(1)}秒前${hzTxt}`;
+      ageEl.className = ageSec > 5 ? 'text-rose-400' : 'text-cyan-300';
+
+      if (g.lat != null && g.lon != null) {
+        crdEl.textContent = `${g.lat.toFixed(5)}, ${g.lon.toFixed(5)}`;
+      }
+    }
+
     function updateAlwaysTelemetry() {
       const rows = state.computedRows;
       if (!rows.length) return;
@@ -1665,7 +1794,9 @@
       let curLimit = rows.length > 1 ? rows[1].limit : 100;
       let nextRow = rows[1] || rows[0];
 
-      if (state.gps.enabled && state.gps.nextIdx >= 0 && rows[state.gps.nextIdx]) {
+      const isLiveTracking = (state.gps.enabled || state.relay.mode === 'receiver') && state.gps.nextIdx >= 0 && rows[state.gps.nextIdx];
+
+      if (isLiveTracking) {
         nextRow = rows[state.gps.nextIdx];
         const prevRow = rows[Math.max(0, state.gps.nextIdx - 1)];
         const segD = Math.max(0.1, nextRow.distKm || 1);
@@ -1711,7 +1842,7 @@
       if (spdEl) {
         spdEl.textContent = curSpdText;
         const numSpd = Number(curSpdText);
-        if (!isNaN(numSpd) && state.gps.enabled && numSpd >= curLimit + 15) {
+        if (!isNaN(numSpd) && isLiveTracking && numSpd >= curLimit + 15) {
           spdEl.className = 'dia-num text-xl sm:text-4xl font-black text-amber-400 leading-none';
         } else {
           spdEl.className = 'dia-num text-xl sm:text-4xl font-black text-emerald-400 leading-none';
@@ -1723,6 +1854,7 @@
           ? 'bg-rose-600 border border-yellow-300 text-white rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5 flex items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 nowrap-cell gps-pulse'
           : 'bg-amber-950/50 border border-amber-500/50 rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5 flex items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 nowrap-cell';
       }
+      updateGpsDiagnosticUI();
     }
 
     function toggleManualPanel(checked) {
@@ -1864,7 +1996,227 @@
     }
 
     // =========================================================================
-    // 8. スタフ本体レンダリング（DiaProは時刻数字・通過矢印・終着二重線・種別グリフに限定適用）
+    // 8. スマホ → iPad リアルタイムGPS中継（WebRTC P2P）
+    // =========================================================================
+    function toggleRelayDrawer() {
+      state.relay.drawerOpen = !state.relay.drawerOpen;
+      document.getElementById('gps-relay-panel').classList.toggle('hidden', !state.relay.drawerOpen);
+    }
+
+    function cleanupRelayPeer() {
+      clearInterval(state.relay.reconnectTimer);
+      state.relay.reconnectTimer = null;
+      state.relay.conns.forEach(c => { try { c.close(); } catch (_) {} });
+      state.relay.conns = [];
+      if (state.relay.recvConn) {
+        try { state.relay.recvConn.close(); } catch (_) {}
+        state.relay.recvConn = null;
+      }
+      if (state.relay.peer) {
+        try { state.relay.peer.destroy(); } catch (_) {}
+        state.relay.peer = null;
+      }
+    }
+
+    function updateRelayNavButton() {
+      const btn = document.getElementById('btn-relay-toggle');
+      if (!btn) return;
+      if (state.relay.mode === 'sender') {
+        btn.textContent = `📡 GPS送信中 [${state.relay.code}]`;
+        btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-emerald-600 text-white border border-emerald-700';
+      } else if (state.relay.mode === 'receiver') {
+        btn.textContent = `📲 GPS受信 [${state.relay.code}]`;
+        btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-sky-600 text-white border border-sky-700';
+      } else {
+        btn.textContent = '📡 GPS中継: OFF';
+        btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-indigo-100 text-indigo-900 border border-indigo-300';
+      }
+    }
+
+    function setRelayMode(mode) {
+      cleanupRelayPeer();
+      state.relay.mode = mode;
+      state.relay.txCount = 0;
+      state.relay.rxCount = 0;
+
+      document.getElementById('relay-sender-ui').classList.toggle('hidden', mode !== 'sender');
+      document.getElementById('relay-receiver-ui').classList.toggle('hidden', mode !== 'receiver');
+      updateRelayNavButton();
+
+      if (mode === 'off') {
+        showToast('GPS中継モードをOFFにしました');
+        return;
+      }
+
+      if (typeof Peer === 'undefined') {
+        showToast('PeerJSが読み込まれていません（オンライン環境で再読み込みしてください）');
+        return;
+      }
+
+      if (mode === 'sender') {
+        startRelaySender();
+      } else if (mode === 'receiver') {
+        if (state.gps.watchId != null && navigator.geolocation) {
+          navigator.geolocation.clearWatch(state.gps.watchId);
+          state.gps.watchId = null;
+        }
+        document.getElementById('gps-bar').classList.remove('hidden');
+        document.getElementById('gps-mode-label').textContent = 'スマホ中継待機中';
+        connectRelayReceiver();
+      }
+    }
+
+    function startRelaySender() {
+      const rawCode = (document.getElementById('inp-relay-send-code')?.value || '').trim();
+      const code = /^\d{4}$/.test(rawCode) ? rawCode : String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('inp-relay-send-code').value = code;
+      state.relay.code = code;
+      updateRelayNavButton();
+
+      const stEl = document.getElementById('relay-sender-status');
+      stEl.textContent = `シグナリングサーバー接続中... (コード: ${code})`;
+
+      if (!state.gps.enabled) {
+        toggleGPS();
+      }
+
+      const peer = new Peer(RELAY_PREFIX + code, { debug: 1 });
+      state.relay.peer = peer;
+
+      peer.on('open', () => {
+        stEl.textContent = `🟢 配信待機中（コード: ${code} / 接続中iPad: 0台 / 送信: 0回）`;
+        showToast(`GPS送信モード開始（コード: ${code}）`);
+      });
+
+      peer.on('connection', (conn) => {
+        state.relay.conns.push(conn);
+        conn.on('open', () => {
+          const activeCnt = state.relay.conns.filter(c => c.open).length;
+          stEl.textContent = `🟢 iPad接続完了！配信中（接続台数: ${activeCnt}台 / 送信: ${state.relay.txCount}回）`;
+          showToast('子機（iPad）がGPS中継に接続しました！');
+          if (state.gps.lat != null && state.gps.lon != null) {
+            conn.send({
+              type: 'gps',
+              lat: state.gps.lat,
+              lon: state.gps.lon,
+              speedKmh: state.gps.speedKmh ?? 0,
+              accuracy: state.gps.accuracy ?? 5,
+              ts: Date.now()
+            });
+          }
+        });
+        conn.on('close', () => {
+          state.relay.conns = state.relay.conns.filter(c => c !== conn);
+          const activeCnt = state.relay.conns.filter(c => c.open).length;
+          stEl.textContent = `🟡 子機切断（現在接続: ${activeCnt}台 / 送信: ${state.relay.txCount}回）`;
+        });
+      });
+
+      peer.on('error', (err) => {
+        stEl.textContent = `⚠ 接続エラー: ${err.type}（コードを変更して再設定してください）`;
+      });
+    }
+
+    function restartRelaySender() {
+      if (state.relay.mode === 'sender') {
+        cleanupRelayPeer();
+        startRelaySender();
+      }
+    }
+
+    function broadcastRelayTelemetry(payload) {
+      if (state.relay.mode !== 'sender' || !state.relay.conns.length) return;
+      let sent = 0;
+      state.relay.conns.forEach(c => {
+        if (c && c.open) {
+          try { c.send(payload); sent++; } catch (_) {}
+        }
+      });
+      if (sent > 0) {
+        state.relay.txCount++;
+        const stEl = document.getElementById('relay-sender-status');
+        if (stEl) {
+          stEl.textContent = `🟢 配信中（コード: ${state.relay.code} / 接続: ${sent}台 / 送信: ${state.relay.txCount}回 / ${payload.speedKmh.toFixed(1)}km/h）`;
+        }
+      }
+    }
+
+    function sendRelayTestPing() {
+      const r = state.computedRows[0] || { node: { lat: 38.2683, lon: 140.8165 } };
+      const payload = {
+        type: 'gps',
+        lat: r.node.lat ?? 38.2683,
+        lon: r.node.lon ?? 140.8165,
+        speedKmh: 82.5,
+        accuracy: 4.5,
+        ts: Date.now()
+      };
+      broadcastRelayTelemetry(payload);
+      showToast('テストGPSパケットを送信しました');
+    }
+
+    function connectRelayReceiver() {
+      const rawCode = (document.getElementById('inp-relay-recv-code')?.value || '').trim();
+      if (!/^\d{4}$/.test(rawCode)) {
+        showToast('4桁の数字コードを入力してください');
+        return;
+      }
+      state.relay.code = rawCode;
+      updateRelayNavButton();
+
+      const stEl = document.getElementById('relay-receiver-status');
+      stEl.textContent = `親機 [${rawCode}] へ接続中...`;
+
+      if (state.relay.recvConn) {
+        try { state.relay.recvConn.close(); } catch (_) {}
+        state.relay.recvConn = null;
+      }
+      if (!state.relay.peer || state.relay.peer.destroyed) {
+        state.relay.peer = new Peer({ debug: 1 });
+        state.relay.peer.on('open', () => openReceiverDataChannel(rawCode));
+        state.relay.peer.on('error', (err) => {
+          stEl.textContent = `⚠ 受信側エラー (${err.type}) - 自動再試行します...`;
+        });
+      } else if (state.relay.peer.open) {
+        openReceiverDataChannel(rawCode);
+      }
+
+      clearInterval(state.relay.reconnectTimer);
+      state.relay.reconnectTimer = setInterval(() => {
+        if (state.relay.mode !== 'receiver') return;
+        if (!state.relay.recvConn || !state.relay.recvConn.open) {
+          openReceiverDataChannel(state.relay.code);
+        }
+      }, 3500);
+    }
+
+    function openReceiverDataChannel(code) {
+      if (!state.relay.peer || !state.relay.peer.open) return;
+      const stEl = document.getElementById('relay-receiver-status');
+      const conn = state.relay.peer.connect(RELAY_PREFIX + code, { reliable: false });
+      state.relay.recvConn = conn;
+
+      conn.on('open', () => {
+        stEl.textContent = `🟢 親機 [${code}] と接続完了！GPSデータ受信待機中...`;
+        document.getElementById('gps-mode-label').textContent = `📱 スマホ中継受信中 [${code}]`;
+        showToast(`親機 [${code}] に接続しました！`);
+      });
+
+      conn.on('data', (data) => {
+        if (data && data.type === 'gps' && data.lat != null && data.lon != null) {
+          state.relay.rxCount++;
+          stEl.textContent = `🟢 受信中 [${code}]（累計 ${state.relay.rxCount}パケット / 精度 ±${Math.round(data.accuracy||5)}m / ${Number(data.speedKmh||0).toFixed(1)}km/h）`;
+          onGpsPosition(Number(data.lat), Number(data.lon), Number(data.speedKmh || 0), 'relay', data.accuracy ?? 5, true);
+        }
+      });
+
+      conn.on('close', () => {
+        stEl.textContent = `🟡 親機 [${code}] と切断されました（自動再接続中...）`;
+      });
+    }
+
+    // =========================================================================
+    // 9. スタフ本体レンダリング（DiaProは時刻数字・通過矢印・終着二重線・種別グリフに限定適用）
     // =========================================================================
     function renderStaff() {
       computeSchedule();
@@ -1896,7 +2248,7 @@
     }
 
     function getActiveRowIndex() {
-      if (state.gps.enabled && state.gps.nextIdx >= 0) return state.gps.nextIdx;
+      if ((state.gps.enabled || state.relay.mode === 'receiver') && state.gps.nextIdx >= 0) return state.gps.nextIdx;
       if (state.manual.enabled) return state.manual.targetIdx;
       return -1;
     }
@@ -1958,12 +2310,10 @@
       box.innerHTML = notices.join('');
     }
 
-    // DiaPro 時刻表記号（通過矢印・終着二重線）の共通生成ヘルパー
     function renderPassArrowHTML(colorCls) {
       return `<span class="diapro-sym font-black ${colorCls} text-lg" title="通過">&#x2193;</span>`;
     }
     function renderTerminusBarHTML(extraCls = '') {
-      // DiaPro の '=' (U+003D) は本物のJR時刻表「この駅止まり（2倍全角二重線）」グリフ
       return `<span class="diapro-sym text-xl sm:text-2xl ${extraCls}" title="終着（この駅止まり）">=</span>`;
     }
 
@@ -2041,7 +2391,6 @@
         const dualArrSub = (showDual && !r.isPastLocked && arrShift) ? `<div class="text-[10px] opacity-65 dia-num">(計${formatHHMM(r.planArrSec)})</div>` : '';
         const dualDepSub = (showDual && !r.isPastLocked && depShift) ? `<div class="text-[10px] opacity-65 dia-num">(計${formatHHMM(r.planDepSec)})</div>` : '';
 
-        // 時刻表の「着」「発(通)」欄のみ DiaPro 数字・通過矢印・終着二重線を適用
         const arrHtml = r.isOrigin
           ? `<span class="opacity-50 text-xs dia-num">(${formatHHMM(r.etaDepSec)})</span>`
           : (r.isStop || r.isDest
@@ -2123,7 +2472,7 @@
       const nextRow = rows[Math.min(rows.length - 1, activeIdx)] || rows[0];
       const tripName = document.getElementById('inp-trip-name')?.value || '1号';
       const vehicle = document.getElementById('inp-vehicle')?.value || '普通車';
-      const spdVal = state.gps.enabled && state.gps.speedKmh != null ? Math.round(state.gps.speedKmh) : (nextRow.runSpd || 0);
+      const spdVal = (state.gps.enabled || state.relay.mode === 'receiver') && state.gps.speedKmh != null ? Math.round(state.gps.speedKmh) : (nextRow.runSpd || 0);
       const limVal = nextRow.limit || 100;
       const barPct = Math.min(100, Math.round((spdVal / 140) * 100));
       const limPct = Math.min(100, Math.round((limVal / 140) * 100));
@@ -2208,7 +2557,7 @@
                 <span class="lcd-num text-xs font-bold text-cyan-300">EFOB ${efob}L</span>
               </div>
               <div class="grid grid-cols-4 gap-1 text-center text-[11px] font-black">
-                <div class="py-1 rounded border ${state.gps.enabled ? 'bg-emerald-600 border-emerald-300 text-white' : 'bg-slate-800 border-slate-600 text-slate-500'}">GPS測位</div>
+                <div class="py-1 rounded border ${(state.gps.enabled || state.relay.mode==='receiver') ? 'bg-emerald-600 border-emerald-300 text-white' : 'bg-slate-800 border-slate-600 text-slate-500'}">GPS測位</div>
                 <div class="py-1 rounded border ${state.log.recording ? 'bg-rose-600 border-rose-300 text-white' : 'bg-slate-800 border-slate-600 text-slate-500'}">記録REC</div>
                 <div class="py-1 rounded border ${orbisActive ? 'bg-rose-600 border-yellow-300 text-yellow-200 gps-pulse' : 'bg-slate-800 border-slate-600 text-slate-500'}">オービス</div>
                 <div class="py-1 rounded border ${lowLimActive ? 'bg-amber-500 border-amber-200 text-slate-950' : 'bg-slate-800 border-slate-600 text-slate-500'}">80規制</div>
@@ -2340,7 +2689,6 @@
         thead = `<tr><th>時分</th><th>停車場名</th><th>着</th><th>発(通)</th><th>走/制・記事</th></tr>`;
       }
 
-      // 紙スタフ種別欄に DiaPro の種別グリフ（特急 &#xE048; / 快速 &#xE042;）をワンポイント装飾
       const typeGlyph = state.stopCount === 0 ? '&#xE048;' : '&#xE042;';
 
       let prevArrH = null, prevDepH = null;
@@ -2450,7 +2798,7 @@
     }
 
     // =========================================================================
-    // 9. 地点編集モーダル・プリセット・カスタム行路・JSON入出力
+    // 10. 地点編集モーダル・プリセット・カスタム行路・JSON入出力
     // =========================================================================
     function openEditModal(idx) {
       const r = state.computedRows[idx];
@@ -2646,7 +2994,7 @@
 
     function exportTripJSON() {
       const p = {
-        version: '0.80a',
+        version: '0.81',
         tripName: document.getElementById('inp-trip-name').value,
         depTime: document.getElementById('inp-dep-time').value,
         date: document.getElementById('inp-date').value,
@@ -2708,7 +3056,7 @@
     }
 
     // =========================================================================
-    // 10. GPS測位・自動打刻ロジック刷新（起点65km/h・停車15km/h・ハイブリッド通過・終着自動）
+    // 11. GPS測位・受信診断・自動打刻ロジック（端末内蔵 ＆ スマホ中継共通）
     // =========================================================================
     function toggleGPS() {
       state.gps.enabled = !state.gps.enabled;
@@ -2718,25 +3066,28 @@
         btn.textContent = '🛰️ GPS: ON';
         btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-sky-600 text-white border border-sky-700';
         bar.classList.remove('hidden');
-        if (navigator.geolocation) {
-          state.gps.watchId = navigator.geolocation.watchPosition(
-            pos => {
-              if (state.gps.simActive) return;
-              const spd = pos.coords.speed != null && pos.coords.speed >= 0 ? pos.coords.speed * 3.6 : 0;
-              onGpsPosition(pos.coords.latitude, pos.coords.longitude, spd, 'gps');
-            },
-            () => {
-              document.getElementById('gps-mode-label').textContent = 'GPS待機（デモ走行可）';
-            },
-            { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
-          );
-        } else {
-          document.getElementById('gps-mode-label').textContent = 'GPS非対応（デモ走行可）';
+        if (state.relay.mode !== 'receiver') {
+          if (navigator.geolocation) {
+            state.gps.watchId = navigator.geolocation.watchPosition(
+              pos => {
+                if (state.gps.simActive || state.relay.mode === 'receiver') return;
+                const hasSpd = pos.coords.speed != null && pos.coords.speed >= 0;
+                const spd = hasSpd ? pos.coords.speed * 3.6 : 0;
+                onGpsPosition(pos.coords.latitude, pos.coords.longitude, spd, 'gps', pos.coords.accuracy, hasSpd);
+              },
+              () => {
+                document.getElementById('gps-mode-label').textContent = 'GPS待機（デモ走行可）';
+              },
+              { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+            );
+          } else {
+            document.getElementById('gps-mode-label').textContent = 'GPS非対応（デモ走行可）';
+          }
         }
       } else {
         btn.textContent = '🛰️ GPS: OFF';
         btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-slate-200 text-slate-700 border border-slate-300';
-        bar.classList.add('hidden');
+        if (state.relay.mode !== 'receiver') bar.classList.add('hidden');
         if (state.gps.watchId != null && navigator.geolocation) {
           navigator.geolocation.clearWatch(state.gps.watchId);
           state.gps.watchId = null;
@@ -2746,10 +3097,33 @@
       renderStaff();
     }
 
-    function onGpsPosition(lat, lon, speedKmh, source) {
+    function onGpsPosition(lat, lon, speedKmh, source, accuracy = null, hasSpeedSensor = true) {
       const rows = state.computedRows;
       if (rows.length < 2) return;
+
+      const nowMs = Date.now();
+      if (state.gps.lastUpdateMs > 0) {
+        const dtSec = Math.max(0.2, (nowMs - state.gps.lastUpdateMs) / 1000);
+        const instHz = Math.min(5.0, 1.0 / dtSec);
+        state.gps.updateHz = state.gps.updateHz > 0 ? (state.gps.updateHz * 0.6 + instHz * 0.4) : instHz;
+      }
+      state.gps.lastUpdateMs = nowMs;
+      state.gps.lastSource = source;
+      state.gps.accuracy = accuracy;
+      state.gps.hasSpeedSensor = hasSpeedSensor;
       state.gps.lat = lat; state.gps.lon = lon; state.gps.speedKmh = speedKmh;
+
+      // 親機（送信モード）の場合は子機へ即座に中継ブロードキャスト
+      if (state.relay.mode === 'sender' && source !== 'relay') {
+        broadcastRelayTelemetry({
+          type: 'gps',
+          lat, lon,
+          speedKmh,
+          accuracy,
+          ts: nowMs
+        });
+      }
+
       const nowSec = getNowSec();
 
       let bestDist = Infinity, bestProg = 0, bestNextIdx = 1, bestRem = rows[1].distKm;
@@ -2951,7 +3325,7 @@
             const lat = a.lat + (b.lat - a.lat) * t;
             const lon = a.lon + (b.lon - a.lon) * t;
             const spd = rows[i + 1].runSpd + (Math.random() * 4 - 2);
-            onGpsPosition(lat, lon, spd, 'sim');
+            onGpsPosition(lat, lon, spd, 'sim', 4.0, true);
           }
           break;
         }
@@ -2959,7 +3333,7 @@
     }
 
     // =========================================================================
-    // 11. 燃料消費計画パネル（EFOB）
+    // 12. 燃料消費計画パネル（EFOB）
     // =========================================================================
     function renderFuelPanel() {
       computeSchedule();
@@ -2999,7 +3373,7 @@
     }
 
     // =========================================================================
-    // 12. 走行ログ・過去JSON/CSVアップロード再表示（自動行路復元）・ダイヤグラム・区間統計
+    // 13. 走行ログ・過去JSON/CSVアップロード再表示（自動行路復元）・ダイヤグラム・区間統計
     // =========================================================================
     function toggleLogRecording() {
       state.log.recording = !state.log.recording;
@@ -3029,9 +3403,6 @@
       renderLogPanel();
     }
 
-    /**
-     * 過去ログ内の passEvents や speedSamples から、該当行路（computedRows）を自動再構築する
-     */
     function reconstructRowsForLog(passEvents, speedSamples) {
       const peKeys = Object.keys(passEvents || {}).filter(k => NODE_MAP[k]);
       if (peKeys.length >= 2) {
@@ -3354,12 +3725,9 @@
         return `${l}規制:${avg.toFixed(1)}`;
       }).join(' / ');
 
-      // 道路版運転ダイヤグラム描画（passEvents＋speedSamples連続軌跡＋差分ラベル）
       drawDiagram(rows, passEvents, filteredSamples, ds.totalDist);
-      // 速度分布ヒストグラム描画
       drawHistogram(filteredSamples, st);
 
-      // 区間ごとの詳細統計解析テーブル ＆ 比較グラフ
       const segStats = computeSectionStats(rows, passEvents, filteredSamples);
       drawSectionSpeedChart(segStats);
 
@@ -3428,7 +3796,7 @@
     }
 
     // =========================================================================
-    // 13. 道路版運転ダイヤグラム ＆ 区間速度比較グラフ描画
+    // 14. 道路版運転ダイヤグラム ＆ 区間速度比較グラフ描画
     // =========================================================================
     function toggleDiagramInvert() {
       state.log.diagramInvert = !state.log.diagramInvert;
@@ -3459,7 +3827,6 @@
 
       if (!rows || rows.length < 2) return;
 
-      // speedSamples から1Hz軌跡ポイント (timeSec, cumDist) を抽出
       const gpsTracePts = [];
       if (Array.isArray(samples) && samples.length > 0) {
         samples.forEach(s => {
@@ -3541,7 +3908,6 @@
         }
       });
 
-      // 1) 計画スジ（緑・実線）
       ctx.strokeStyle = '#16a34a';
       ctx.lineWidth = 2.3;
       ctx.beginPath();
@@ -3564,7 +3930,6 @@
         }
       });
 
-      // 2) GPS連続軌跡スジ（水色・細実線）
       if (gpsTracePts.length >= 2) {
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 2.0;
@@ -3577,7 +3942,6 @@
         ctx.stroke();
       }
 
-      // 3) 実績打刻スジ（青・太破線＋主要ポイントの時刻＆計画比ラベル）
       const actPts = [];
       rows.forEach(r => {
         const ev = passEvents[r.node.id];
@@ -3645,7 +4009,6 @@
       const maxSpd = 140;
       const yOf = v => padT + plotH - (Math.max(0, Math.min(maxSpd, v)) / maxSpd) * plotH;
 
-      // 横目盛り
       [60, 80, 100, 120].forEach(v => {
         const y = yOf(v);
         ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
@@ -3666,7 +4029,6 @@
           ctx.fillStyle = val > sg.limit + 10 ? '#f59e0b' : '#0284c7';
           ctx.fillRect(cx - barW / 2, topY, barW, padT + plotH - topY);
         }
-        // X軸区間ラベル（間引き表示）
         if (n <= 12 || i % Math.ceil(n / 10) === 0) {
           ctx.save();
           ctx.translate(cx, padT + plotH + 6);
@@ -3677,7 +4039,6 @@
         }
       });
 
-      // 規制速度上限ステップライン（赤）
       ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
       ctx.beginPath();
       segStats.forEach((sg, i) => {
@@ -3779,7 +4140,7 @@
     function exportFullLogJSON() {
       const ds = getActiveLogDataset();
       const data = {
-        version: '0.80a', dbVersion: window.HWY_DB_META?.version || 'LOCAL',
+        version: '0.81', dbVersion: window.HWY_DB_META?.version || 'LOCAL',
         tripName: ds.tripName,
         startedAt: ds.startedAt,
         stats: computeSpeedStats(ds.speedSamples),
@@ -3790,7 +4151,7 @@
     }
 
     // =========================================================================
-    // 14. OFP RAW DATA 生成
+    // 15. OFP RAW DATA 生成
     // =========================================================================
     function renderOfpRaw() {
       computeSchedule();
@@ -3804,7 +4165,7 @@
 
       const out = [
         '================================================================================',
-        `HIGHWAY OFP RAW DATA [VER 0.80A / DB ${window.HWY_DB_META?.version || 'LOCAL'}]  TRIP: ${tripName}`,
+        `HIGHWAY OFP RAW DATA [VER 0.81 / DB ${window.HWY_DB_META?.version || 'LOCAL'}]  TRIP: ${tripName}`,
         `ROUTE : ${orig.node.code}(${orig.node.displayName || orig.node.name}) -> ${dest.node.code}(${dest.node.displayName || dest.node.name})`,
         `DIST  : ${state.totalDist.toFixed(1)}KM   EET: ${eetH}:${eetM}:${eetS}   AVG GS: ${state.avgSpeed.toFixed(1)}KM/H   STOPS: ${state.stopCount}(${state.totalStopMin}M)`,
         '--------------------------------------------------------------------------------',
@@ -3851,13 +4212,12 @@
     }
 
     // =========================================================================
-    // 15. 初期化 ＆ Service Worker 登録 ＆ 1秒周期クロック
+    // 16. 初期化 ＆ Service Worker 登録 ＆ 1秒周期クロック・診断更新
     // =========================================================================
     function init() {
       const today = new Date();
       document.getElementById('inp-date').value = `${today.getFullYear()}-${pad2(today.getMonth()+1)}-${pad2(today.getDate())}`;
 
-      // PWA Service Worker 登録（HTTPS または localhost 環境）
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW register skipped:', err));
       }
@@ -3878,7 +4238,6 @@
       applyDeviceShellWidth();
       rebuildRouteAndRender();
 
-      // 過去ログドロップゾーンのドラッグ＆ドロップ設定
       const dz = document.getElementById('log-drop-zone');
       if (dz) {
         dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('bg-sky-100'); });
@@ -3913,8 +4272,10 @@
         if (topClk) topClk.textContent = nowStr;
         if (timsClk) timsClk.textContent = nowStr;
 
-        if (!state.gps.enabled && state.manual.enabled) {
+        if (!state.gps.enabled && state.relay.mode !== 'receiver' && state.manual.enabled) {
           updateAlwaysTelemetry();
+        } else if (state.gps.enabled || state.relay.mode === 'receiver') {
+          updateGpsDiagnosticUI();
         }
       }, 1000);
     }

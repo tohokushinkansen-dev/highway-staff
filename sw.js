@@ -1,8 +1,8 @@
 /**
- * 高速道路 運転時刻表（電子スタフ） Ver 0.80a Service Worker
+ * 高速道路 運転時刻表（電子スタフ） Ver 0.81 Service Worker
  * 静的アセットの事前キャッシュ＆オフラインフォールバック
  */
-const CACHE_NAME = 'hwy-staff-v080a-cache-v1';
+const CACHE_NAME = 'hwy-staff-v081-cache-v1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -51,7 +51,11 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
 
-  if (reqUrl.origin === self.location.origin || reqUrl.hostname.includes('cdn.tailwindcss.com')) {
+  if (
+    reqUrl.origin === self.location.origin ||
+    reqUrl.hostname.includes('cdn.tailwindcss.com') ||
+    reqUrl.hostname.includes('unpkg.com')
+  ) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         const networkFetch = fetch(event.request)
