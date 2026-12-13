@@ -1,8 +1,8 @@
 /**
- * 高速道路 運転時刻表（電子スタフ） Ver 0.80 Service Worker
+ * 高速道路 運転時刻表（電子スタフ） Ver 0.80a Service Worker
  * 静的アセットの事前キャッシュ＆オフラインフォールバック
  */
-const CACHE_NAME = 'hwy-staff-v080-cache-v1';
+const CACHE_NAME = 'hwy-staff-v080a-cache-v1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -22,7 +22,6 @@ self.addEventListener('install', (event) => {
       } catch (err) {
         console.warn('Core cache partial error:', err);
       }
-      // 任意フォント等は存在する場合のみベストエフォートでキャッシュ
       await Promise.all(
         OPTIONAL_ASSETS.map(async (url) => {
           try {
@@ -52,7 +51,6 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
 
-  // 同一オリジンまたはCDNリソースに対して Cache-First + Network更新（Stale-While-Revalidate風）
   if (reqUrl.origin === self.location.origin || reqUrl.hostname.includes('cdn.tailwindcss.com')) {
     event.respondWith(
       caches.match(event.request).then((cached) => {

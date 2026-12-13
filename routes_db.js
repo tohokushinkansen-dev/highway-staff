@@ -1,17 +1,18 @@
 /**
  * 高速道路 運転時刻表（電子スタフ）用 道路データベース
- * DB Version: 2026.12-P3
+ * DB Version: 2026.12-P3a
  *
- * 【更新内容 (P3)】
- *   - 既存の東北主要9路線（P2.1本線座標補正済）に加え、第3弾として
- *     C4 圏央道、E17 関越道、E50 北関東道、E8 北陸道（新潟〜上越）、
- *     E4A 八戸道、E46 釜石道、E7 日本海東北道 を拡充し、JCT接続網を更新。
+ * 【修正内容 (P3a)】
+ *   1. ファイル先頭・末尾の余分なマークダウン記号を完全除去（構文エラー修正）
+ *   2. JCT_CONNECTIONS に遊佐鳥海IC（山形道庄内区間 ↔ 日本海東北道）を追加
+ *   3. E8北陸道に「新潟中央JCT 〜 長岡JCT」区間を追加し磐越道とJCT接続
+ *   4. C4圏央道の「境古河IC（96.5kp）」と「五霞IC（102.8kp）」の並び順を実態通り修正
  */
 
 window.HWY_DB_META = {
-  version: '2026.12-P3',
+  version: '2026.12-P3a',
   updated: '2026-12-13',
-  phaseLabel: '東北・北関東・上信越 広域16路線拡充版'
+  phaseLabel: '東北・北関東・上信越 広域16路線拡充版（接続修正済）'
 };
 
 window.RAW_HWYS = [
@@ -256,7 +257,7 @@ window.RAW_HWYS = [
     ['yg_sakata', '酒田IC / TB (E7)', 'SAKAT', 144.9, 38.8675, 139.8380, 'IC', 70, '(24)'],
     ['yg_sakata_c', '酒田中央IC (E7)', 'SKTAC', 149.8, 38.9050, 139.8580, 'IC', 70, '(25)'],
     ['yg_sakata_p', '酒田みなとIC / TB (E7)', 'SKTAP', 156.6, 38.9602, 139.8590, 'IC', 70, '(26)'],
-    ['yg_yuza_chokai', '遊佐鳥海IC (E7)', 'YUZAC', 168.6, 39.0510, 139.8820, 'IC', 70, '(29)']
+    ['yg_yuza_chokai', '遊佐鳥海IC (E7)', 'YUZAC', 168.6, 39.0510, 139.8820, 'IC', 70, '(29) E7日本海東北道へ直結']
   ]],
 
   // =========================================================================
@@ -497,8 +498,8 @@ window.RAW_HWYS = [
   ['keno', 'C4', '圏央道（DB第3弾拡充）', [
     ['ko_tsukuba_jct', 'つくばJCT', 'TSKJC', 77.6, 36.0268, 140.0980, 'JCT', 80, 'E6常磐道接続'],
     ['ko_tsukuba_c', 'つくば中央IC', 'TKBCI', 83.2, 36.0515, 140.0520, 'IC', 80, ''],
-    ['ko_goka', '五霞IC', 'GOKAI', 96.5, 36.1120, 139.7820, 'IC', 80, 'R4接続'],
-    ['ko_sakai_koka', '境古河IC', 'SKIGK', 102.8, 36.1350, 139.7280, 'IC', 80, ''],
+    ['ko_sakai_koka', '境古河IC', 'SKIGK', 96.5, 36.1350, 139.7280, 'IC', 80, ''],
+    ['ko_goka', '五霞IC', 'GOKAI', 102.8, 36.1120, 139.7820, 'IC', 80, 'R4接続'],
     ['ko_kuki_jct', '久喜白岡JCT', 'KUKJC', 112.4, 36.0460, 139.6560, 'JCT', 80, 'E4東北道接続'],
     ['ko_okegawa_k', '桶川加納IC', 'OKGKK', 120.1, 35.9980, 139.5880, 'IC', 80, ''],
     ['ko_okegawa_kita', '桶川北本IC', 'OKGKB', 124.2, 36.0120, 139.5450, 'IC', 80, ''],
@@ -561,16 +562,23 @@ window.RAW_HWYS = [
   ]],
 
   // =========================================================================
-  // 【第3弾拡充】E8 北陸自動車道（長岡JCT 〜 上越JCT）
+  // 【第3弾拡充】E8 北陸自動車道（新潟中央JCT 〜 長岡JCT 〜 上越JCT）
   // =========================================================================
-  ['hokuriku', 'E8', '北陸自動車道（DB第3弾拡充）', [
-    ['hk_nagaoka_jct', '長岡JCT', 'NGKJC', 255.0, 37.4520, 138.7860, 'JCT', 100, 'E17関越道接続'],
-    ['hk_nagaoka_kita', '長岡北スマートIC', 'NGKNS', 261.2, 37.4820, 138.7380, 'SIC', 100, 'ETC専用'],
-    ['hk_nishiyama', '西山IC', 'NSYMI', 274.8, 37.3820, 138.6120, 'IC', 100, ''],
+  ['hokuriku', 'E8', '北陸自動車道（新潟〜上越・DB第3弾拡充）', [
+    ['hk_niigata_jct', '新潟中央JCT', 'NGTJC', 194.2, 37.8782, 139.0485, 'JCT', 100, '(42) E49磐越道/E7日東道接続'],
+    ['hk_niigata_nishi', '新潟西IC', 'NGTWS', 199.1, 37.8720, 138.9950, 'IC', 100, '(41)'],
+    ['hk_kurosaki_pa', '黒埼PA / SIC', 'KRSKP', 202.3, 37.8580, 138.9650, 'PA', 100, '(40-1) GSあり・SIC併設', { hasGS: 1 }],
+    ['hk_makikatahigashi', '巻潟東IC', 'MKKTH', 213.6, 37.7680, 138.9220, 'IC', 100, '(40)'],
+    ['hk_sanjo_tsubame', '三条燕IC', 'SNJTB', 225.2, 37.6680, 138.9180, 'IC', 100, '(39)'],
+    ['hk_sakae_pa', '栄PA / SIC', 'SAKAE', 234.5, 37.5880, 138.9020, 'PA', 100, '(38-1) SIC併設'],
+    ['hk_nakanoshima_mitsuke', '中之島見附IC', 'NKNSM', 241.0, 37.5380, 138.8680, 'IC', 100, '(38)'],
+    ['hk_nagaoka_jct', '長岡JCT', 'NGKJC', 255.0, 37.4520, 138.7860, 'JCT', 100, '(37) E17関越道接続'],
+    ['hk_nagaoka_kita', '長岡北スマートIC', 'NGKNS', 261.2, 37.4820, 138.7380, 'SIC', 100, '(36-1) ETC専用'],
+    ['hk_nishiyama', '西山IC', 'NSYMI', 274.8, 37.3820, 138.6120, 'IC', 100, '(36)'],
     ['hk_yoneyama_sa', '米山SA', 'YNYMS', 292.4, 37.2480, 138.4350, 'SA', 100, 'GSあり', { hasGS: 1 }],
-    ['hk_kashiwazaki', '柏崎IC', 'KSWZK', 298.5, 37.2180, 138.3920, 'IC', 100, ''],
-    ['hk_kakizaki', '柿崎IC', 'KKZKI', 313.2, 37.1680, 138.3120, 'IC', 100, ''],
-    ['hk_joetsu_jct', '上越JCT', 'JETJC', 328.6, 37.1320, 138.2480, 'JCT', 100, 'E18上信越道接続']
+    ['hk_kashiwazaki', '柏崎IC', 'KSWZK', 298.5, 37.2180, 138.3920, 'IC', 100, '(35)'],
+    ['hk_kakizaki', '柿崎IC', 'KKZKI', 313.2, 37.1680, 138.3120, 'IC', 100, '(34)'],
+    ['hk_joetsu_jct', '上越JCT', 'JETJC', 328.6, 37.1320, 138.2480, 'JCT', 100, '(32) E18上信越道接続']
   ]],
 
   // =========================================================================
@@ -637,9 +645,11 @@ window.JCT_CONNECTIONS = [
   ['th_iwafune_jct', 'kk_iwafune_jct'],
   ['th_tochigi_tsuga_jct', 'kk_tochigi_tsuga_jct'],
   ['jb_tomobe_jct', 'kk_tomobe_jct'],
+  ['be_niigata_jct', 'hk_niigata_jct'],
   ['ke_nagaoka_jct', 'hk_nagaoka_jct'],
   ['th_ashiro_jct', 'hh_ashiro_jct'],
   ['th_hanamaki_jct', 'km_hanamaki_jct'],
   ['sr_kamaishi_jct', 'km_kamaishi_jct'],
-  ['ak_kawabe_jct', 'nt_kawabe_jct']
+  ['ak_kawabe_jct', 'nt_kawabe_jct'],
+  ['yg_yuza_chokai', 'nt_yuza_chokai']
 ];
