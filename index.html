@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="高速スタフ" />
   <meta name="theme-color" content="#0f172a" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='26' fill='%234f8134'/%3E%3Crect x='16' y='22' width='96' height='84' rx='10' fill='%23ffffff'/%3E%3Crect x='16' y='22' width='96' height='22' rx='8' fill='%230e5a16'/%3E%3Ctext x='64' y='38' font-family='sans-serif' font-size='14' font-weight='900' fill='%23ffffff' text-anchor='middle'%3EHWY STAFF%3C/text%3E%3Ctext x='64' y='84' font-family='sans-serif' font-size='34' font-weight='900' fill='%231d4ed8' text-anchor='middle'%3E05.45%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%234f8134'/%3E%3Crect x='22' y='30' width='136' height='120' rx='14' fill='%23ffffff'/%3E%3Crect x='22' y='30' width='136' height='32' rx='10' fill='%230e5a16'/%3E%3Ctext x='90' y='52' font-family='sans-serif' font-size='20' font-weight='900' fill='%23ffffff' text-anchor='middle'%3EHWY STAFF%3C/text%3E%3Ctext x='90' y='118' font-family='sans-serif' font-size='48' font-weight='900' fill='%231d4ed8' text-anchor='middle'%3E05.45%3C/text%3E%3C/svg%3E" />
-  <title>高速道路 運転時刻表（電子スタフ） Ver 0.71a</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='26' fill='%234f8134'/%3E%3Crect x='16' y='22' width='96' height='84' rx='10' fill='%23ffffff'/%3E%3Crect x='16' y='22' width='96' height='22' rx='8' fill='%230e5a16'/%3E%3Ctext x='64' y='38' font-family='sans-serif' font-size='14' font-weight='900' fill='%23ffffff' text-anchor='middle'%3EHWY STAFF%3C/text%3E%3Ctext x='64' y='84' font-family='sans-serif' font-size='34' font-weight='900' fill='%231d4ed8' text-anchor='middle'%3E08.00%3C/text%3E%3C/svg%3E" />
+  <title>高速道路 運転時刻表（電子スタフ） Ver 0.80</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="routes_db.js"></script>
   <style>
@@ -18,17 +18,13 @@
       font-family: 'DiaProStaff';
       src: url('DiaPro-Regular.woff') format('woff'),
            url('DiaPro-Regular.ttf') format('truetype');
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
+      font-weight: 400; font-style: normal; font-display: swap;
     }
     @font-face {
       font-family: 'DiaProStaff';
       src: url('DiaPro-Bold.ttf') format('truetype'),
            url('DiaPro-Regular.woff') format('woff');
-      font-weight: 700 900;
-      font-style: normal;
-      font-display: swap;
+      font-weight: 700 900; font-style: normal; font-display: swap;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -61,24 +57,10 @@
       border-top: 2px solid currentColor; border-bottom: 2px solid currentColor; vertical-align: middle;
     }
 
-    /* 数値・時刻・見出しセルの改行完全防止 */
-    .nowrap-cell {
-      white-space: nowrap !important;
-      word-break: keep-all !important;
-      overflow-wrap: normal !important;
-    }
-    .time-main {
-      display: inline-block;
-      white-space: nowrap !important;
-      word-break: keep-all !important;
-      line-height: 1.08;
-    }
-    .spd-main {
-      display: inline-block;
-      white-space: nowrap !important;
-    }
+    .nowrap-cell { white-space: nowrap !important; word-break: keep-all !important; overflow-wrap: normal !important; }
+    .time-main { display: inline-block; white-space: nowrap !important; word-break: keep-all !important; line-height: 1.08; }
+    .spd-main { display: inline-block; white-space: nowrap !important; }
 
-    /* アプリ外枠 */
     #app-shell {
       width: 100%; margin: 0 auto; min-height: 100vh;
       background: #f3f4f6; display: flex; flex-direction: column;
@@ -87,7 +69,6 @@
     }
     #app-topbar { padding-top: 8px; }
 
-    /* 上部常時固定コックピットドック（iPhone Dynamic Island回避＋下部重なり防止） */
     #fixed-cockpit-dock {
       position: fixed; top: 0; left: 50%; transform: translateX(-50%);
       width: 100%; z-index: 45;
@@ -109,111 +90,40 @@
     body.theme-night #app-shell { background: #0b1120; color: #e2e8f0; }
 
     /* テーブル基本設計 */
-    .staff-table {
-      width: 100%; border-collapse: collapse; table-layout: fixed;
-      font-size: 13px; line-height: 1.25;
-    }
-    .staff-table th, .staff-table td {
-      border: 1px solid #cbd5e1; padding: 5px 2px;
-      text-align: center; vertical-align: middle;
-      overflow: hidden;
-    }
-    .staff-table th {
-      white-space: nowrap !important;
-      word-break: keep-all !important;
-      font-size: clamp(11px, 1.8vw, 14px);
-    }
-    .staff-table td.col-name, .staff-table td.col-note {
-      text-align: left; padding-left: 5px; padding-right: 4px;
-      word-break: break-word;
-    }
+    .staff-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; line-height: 1.25; }
+    .staff-table th, .staff-table td { border: 1px solid #cbd5e1; padding: 5px 2px; text-align: center; vertical-align: middle; overflow: hidden; }
+    .staff-table th { white-space: nowrap !important; word-break: keep-all !important; font-size: clamp(11px, 1.8vw, 14px); }
+    .staff-table td.col-name, .staff-table td.col-note { text-align: left; padding-left: 5px; padding-right: 4px; word-break: break-word; }
     .staff-table tr.clickable-row { cursor: pointer; transition: background-color 0.12s; }
     .staff-table tr.clickable-row:hover { filter: brightness(0.97); }
 
-    /* ========================================================================
-       車載大型（2倍フォント・面積4倍）モード ＋ 流体clamp()による改行完全防止
-       ======================================================================== */
-    .scale-2x .staff-table {
-      font-size: 16px; line-height: 1.24;
-    }
-    .scale-2x .staff-table th {
-      font-size: clamp(12px, 1.9vw, 15px); padding: 6px 2px;
-    }
-    .scale-2x .staff-table td {
-      padding: 9px 2px; min-height: 54px;
-    }
-    .scale-2x .time-main {
-      font-size: clamp(18px, 2.7vw, 24px);
-      letter-spacing: -0.02em;
-    }
-    .scale-2x .station-main {
-      font-size: clamp(16px, 2.5vw, 21px);
-      line-height: 1.18;
-    }
-    .scale-2x .sub-meta {
-      font-size: clamp(11px, 1.6vw, 13px);
-      line-height: 1.2;
-    }
-    .scale-2x .run-main {
-      font-size: clamp(14px, 2.2vw, 18px);
-    }
-    .scale-2x .spd-main {
-      font-size: clamp(14px, 2.1vw, 17px);
-    }
-    .scale-2x .double-bar {
-      width: 38px; height: 8px; border-top-width: 3px; border-bottom-width: 3px;
-    }
+    /* 車載大型（2x）＋ 流体clamp()による改行完全防止 */
+    .scale-2x .staff-table { font-size: 16px; line-height: 1.24; }
+    .scale-2x .staff-table th { font-size: clamp(12px, 1.9vw, 15px); padding: 6px 2px; }
+    .scale-2x .staff-table td { padding: 9px 2px; min-height: 54px; }
+    .scale-2x .time-main { font-size: clamp(18px, 2.7vw, 24px); letter-spacing: -0.02em; }
+    .scale-2x .station-main { font-size: clamp(16px, 2.5vw, 21px); line-height: 1.18; }
+    .scale-2x .sub-meta { font-size: clamp(11px, 1.6vw, 13px); line-height: 1.2; }
+    .scale-2x .run-main { font-size: clamp(14px, 2.2vw, 18px); }
+    .scale-2x .spd-main { font-size: clamp(14px, 2.1vw, 17px); }
+    .scale-2x .double-bar { width: 38px; height: 8px; border-top-width: 3px; border-bottom-width: 3px; }
 
-    /* スマホ幅（compact: 〜540px）2x時 */
-    .scale-2x.density-compact .time-main {
-      font-size: clamp(15px, 4.1vw, 19px);
-      letter-spacing: -0.03em;
-    }
-    .scale-2x.density-compact .station-main {
-      font-size: clamp(14px, 3.8vw, 17px);
-    }
-    .scale-2x.density-compact .run-main {
-      font-size: clamp(13px, 3.3vw, 15px);
-    }
-    .scale-2x.density-compact .spd-main {
-      font-size: clamp(12px, 3.0vw, 14px);
-    }
-    .scale-2x.density-compact .sub-meta {
-      font-size: 11px;
-    }
-    .scale-2x.density-compact .staff-table td {
-      padding: 8px 1.5px;
-    }
+    .scale-2x.density-compact .time-main { font-size: clamp(15px, 4.1vw, 19px); letter-spacing: -0.03em; }
+    .scale-2x.density-compact .station-main { font-size: clamp(14px, 3.8vw, 17px); }
+    .scale-2x.density-compact .run-main { font-size: clamp(13px, 3.3vw, 15px); }
+    .scale-2x.density-compact .spd-main { font-size: clamp(12px, 3.0vw, 14px); }
+    .scale-2x.density-compact .sub-meta { font-size: 11px; }
+    .scale-2x.density-compact .staff-table td { padding: 8px 1.5px; }
 
-    /* タブレット幅（medium: 541px〜920px）2x時 */
-    .scale-2x.density-medium .time-main {
-      font-size: clamp(17px, 2.8vw, 22px);
-      letter-spacing: -0.02em;
-    }
-    .scale-2x.density-medium .station-main {
-      font-size: clamp(16px, 2.5vw, 20px);
-    }
-    .scale-2x.density-medium .run-main {
-      font-size: clamp(14px, 2.1vw, 17px);
-    }
-    .scale-2x.density-medium .spd-main {
-      font-size: clamp(14px, 2.0vw, 16px);
-    }
+    .scale-2x.density-medium .time-main { font-size: clamp(17px, 2.8vw, 22px); letter-spacing: -0.02em; }
+    .scale-2x.density-medium .station-main { font-size: clamp(16px, 2.5vw, 20px); }
+    .scale-2x.density-medium .run-main { font-size: clamp(14px, 2.1vw, 17px); }
+    .scale-2x.density-medium .spd-main { font-size: clamp(14px, 2.0vw, 16px); }
 
-    /* 全列強制ON時の2x安全スケール */
-    .scale-2x.force-all-on .time-main {
-      font-size: clamp(11px, 1.7vw, 18px) !important;
-      letter-spacing: -0.03em;
-    }
-    .scale-2x.force-all-on .station-main {
-      font-size: clamp(11px, 1.7vw, 17px) !important;
-    }
-    .scale-2x.force-all-on .run-main,
-    .scale-2x.force-all-on .spd-main {
-      font-size: clamp(10px, 1.5vw, 14px) !important;
-    }
+    .scale-2x.force-all-on .time-main { font-size: clamp(11px, 1.7vw, 18px) !important; letter-spacing: -0.03em; }
+    .scale-2x.force-all-on .station-main { font-size: clamp(11px, 1.7vw, 17px) !important; }
+    .scale-2x.force-all-on .run-main, .scale-2x.force-all-on .spd-main { font-size: clamp(10px, 1.5vw, 14px) !important; }
 
-    /* 1x標準時の密度微調整 */
     .scale-1x.density-compact .staff-table { font-size: 11.5px; }
     .scale-1x.density-compact .staff-table th, .scale-1x.density-compact .staff-table td { padding: 4px 1.5px; }
     .scale-1x.density-medium .staff-table { font-size: 12.5px; }
@@ -229,17 +139,14 @@
     .row-mk-confirm { background-color: #dbeafe !important; }
     .row-mk-warn { background-color: #fecaca !important; }
 
-    /* 紙スタフ（ゴシック・ピンクハイライト）専用 */
     body.theme-paper_jrc .staff-table th, body.theme-paper_jrc .staff-table td { border-color: #222; }
     body.theme-paper_jrc .row-stop { background-color: #fbcfe8 !important; }
     body.theme-paper_jrc .jrc-stop-name { background-color: #f472b6 !important; color: #111; font-weight: 900; }
 
-    /* 紙スタフ（明朝）専用 */
     body.theme-paper_jre .staff-table { border: 2px solid #111; }
     body.theme-paper_jre .staff-table th, body.theme-paper_jre .staff-table td { border: 1px solid #222; }
     body.theme-paper_jre .row-stop { background-color: #fefce8; }
 
-    /* ナイトHUD専用 */
     body.theme-night .staff-table th { background: #1e293b; color: #94a3b8; border-color: #334155; }
     body.theme-night .staff-table td { border-color: #334155; color: #e2e8f0; }
     body.theme-night .row-stop { background-color: #3f2e12; }
@@ -248,7 +155,7 @@
     body.theme-night .row-mk-confirm { background-color: #172554 !important; }
     body.theme-night .row-mk-warn { background-color: #450a0a !important; }
 
-    /* 液晶計器モニタ（TIMS風）テーマ専用 */
+    /* 液晶計器モニタ（TIMS風） */
     .tims-bezel {
       background: linear-gradient(180deg, #4b5563 0%, #374151 100%);
       border-top: 2px solid #9ca3af; border-left: 2px solid #9ca3af;
@@ -283,7 +190,7 @@
     @keyframes gpsPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
     .gps-pulse { animation: gpsPulse 1.4s ease-in-out infinite; }
 
-    /* 電子スタフ下部常時固定「注意事項」ドロワー */
+    /* 下部固定「注意事項」ドロワー */
     #trvis-fixed-notice {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; z-index: 40;
@@ -293,7 +200,6 @@
     }
     #trvis-fixed-notice.hidden-drawer { display: none !important; }
 
-    /* PDF / 印刷最適化 */
     @media print {
       @page { size: A4 portrait; margin: 8mm; }
       body { background: #ffffff !important; color: #000000 !important; }
@@ -313,16 +219,16 @@
 <body class="theme-trvis">
   <!-- ==================== 上部常時固定ドック（3連大型テレメトリ＋マニュアル打刻パネル） ==================== -->
   <div id="fixed-cockpit-dock">
-    <!-- 常時テレメトリバー（iPad大型3連ボックス・iPhone Dynamic Island回避済） -->
+    <!-- 常時テレメトリバー（キロ程 xxx.x k 表記統一） -->
     <div id="always-telemetry-bar" class="bg-slate-950 text-white px-2 sm:px-3 py-1.5 sm:py-2 border-b border-slate-700 grid grid-cols-3 gap-1.5 sm:gap-3 items-stretch">
       <div class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5 flex items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 nowrap-cell">
-        <span class="text-[10px] sm:text-base text-slate-300 font-bold shrink-0">現在KP</span>
-        <strong id="tm-cur-kp" class="dia-num text-lg sm:text-4xl font-black text-cyan-300 leading-none">357.1</strong>
-        <span class="text-[10px] sm:text-sm text-slate-400 font-bold">kp</span>
+        <span class="text-[10px] sm:text-base text-slate-300 font-bold shrink-0">キロ程</span>
+        <strong id="tm-cur-kp" class="dia-num text-lg sm:text-4xl font-black text-cyan-300 leading-none">332.4</strong>
+        <span class="text-[10px] sm:text-sm text-slate-400 font-bold">k</span>
       </div>
       <div id="tm-rem-box" class="bg-amber-950/50 border border-amber-500/50 rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5 flex items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 nowrap-cell">
         <span class="text-[10px] sm:text-base text-amber-300 font-bold shrink-0">次まで</span>
-        <strong id="tm-rem-dist" class="dia-num text-lg sm:text-4xl font-black text-amber-300 leading-none">3.2</strong>
+        <strong id="tm-rem-dist" class="dia-num text-lg sm:text-4xl font-black text-amber-300 leading-none">10.2</strong>
         <span class="text-[10px] sm:text-sm text-amber-200 font-bold">km</span>
       </div>
       <div class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 sm:px-3 py-1 sm:py-1.5 flex items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 nowrap-cell">
@@ -332,18 +238,22 @@
       </div>
     </div>
 
-    <!-- 常時表示マニュアル打刻パネル（チェックON時・上部固定特大ボタン） -->
+    <!-- 常時表示マニュアル打刻パネル（チェックON時・時計常時表示付き） -->
     <div id="manual-stamp-panel" class="hidden no-print bg-slate-950 text-white border-b-4 border-amber-400 p-2.5">
       <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5">
             <span id="ms-type-badge" class="px-2 py-0.5 rounded bg-amber-400 text-black font-black text-xs shrink-0">通過予定</span>
             <span class="text-xs text-slate-300 font-bold shrink-0">対象:</span>
-            <strong id="ms-target-name" class="text-xl sm:text-2xl font-black text-white truncate">大和IC</strong>
+            <strong id="ms-target-name" class="text-xl sm:text-2xl font-black text-white truncate">仙台宮城IC</strong>
           </div>
-          <div id="ms-target-sub" class="text-xs sm:text-sm text-cyan-300 font-bold dia-num mt-0.5 truncate">357.1 kp / 起点 / 計画 05:45 発</div>
+          <div id="ms-target-sub" class="text-xs sm:text-sm text-cyan-300 font-bold dia-num mt-0.5 truncate">キロ程 332.4 k / 起点 / 計画 08:00 発</div>
         </div>
-        <div id="ms-delta-badge" class="px-2.5 py-1 rounded-lg bg-white/15 text-sm font-black dia-num shrink-0 nowrap-cell">計画比 ±00:00</div>
+        <!-- 計画比の左側にデジタル時計を常時表示 -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div id="ms-live-clock" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-600 text-cyan-300 text-sm sm:text-base font-black dia-num nowrap-cell">08:00:00</div>
+          <div id="ms-delta-badge" class="px-2.5 py-1 rounded-lg bg-white/15 text-sm font-black dia-num nowrap-cell">計画比 ±00:00</div>
+        </div>
       </div>
 
       <div class="grid grid-cols-12 gap-1.5">
@@ -374,13 +284,16 @@
         <div class="flex items-center gap-2 min-w-0">
           <span id="topbar-badge" class="px-2 py-0.5 rounded bg-black/25 font-black text-xs tracking-wider shrink-0">STAFF</span>
           <div class="min-w-0">
-            <div id="topbar-title" class="font-extrabold text-sm sm:text-base tracking-wide truncate">夏油シャトル 1号（下り）</div>
-            <div id="topbar-sub" class="text-[10px] opacity-85 leading-tight truncate">Ver 0.71a 読み込み中...</div>
+            <div id="topbar-title" class="font-extrabold text-sm sm:text-base tracking-wide truncate">みちのく高速 1号（仙台宮城→盛岡南）</div>
+            <div id="topbar-sub" class="text-[10px] opacity-85 leading-tight truncate">Ver 0.80 読み込み中...</div>
           </div>
         </div>
-        <button onclick="window.print()" title="PDF保存 / 印刷" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1 shrink-0">
-          🖨️ <span>PDF</span>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="topbar-clock" class="px-2 py-1 rounded bg-black/25 text-xs font-black dia-num nowrap-cell">08:00:00</span>
+          <button onclick="window.print()" title="PDF保存 / 印刷" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1">
+            🖨️ <span>PDF</span>
+          </button>
+        </div>
       </div>
 
       <!-- テーマ・文字サイズ・画面幅切替バー -->
@@ -417,7 +330,7 @@
         </div>
 
         <label class="inline-flex items-center gap-1 bg-black/20 rounded-md px-2 py-1 cursor-pointer select-none">
-          <input id="chk-force-all" type="checkbox" onchange="applyDeviceShellWidth(); renderStaff();" class="rounded" />
+          <input id="chk-force-all" type="checkbox" onchange="applyDeviceShellWidth(); saveAppState(); renderStaff();" class="rounded" />
           <span class="text-[11px] font-bold">全列強制</span>
         </label>
       </div>
@@ -430,7 +343,7 @@
         <button id="tab-btn-config" onclick="switchTab('config')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-gray-200 text-gray-700 hover:bg-gray-300">行路・速度</button>
         <button id="tab-btn-custom" onclick="switchTab('custom')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-gray-200 text-gray-700 hover:bg-gray-300">🧩 全国取込/編集</button>
         <button id="tab-btn-fuel" onclick="switchTab('fuel')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-gray-200 text-gray-700 hover:bg-gray-300">⛽ 燃料計画</button>
-        <button id="tab-btn-log" onclick="switchTab('log')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-gray-200 text-gray-700 hover:bg-gray-300">📊 ログ・解析</button>
+        <button id="tab-btn-log" onclick="switchTab('log')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-gray-200 text-gray-700 hover:bg-gray-300">📊 ログ・ダイヤ解析</button>
         <button id="tab-btn-ofp" onclick="switchTab('ofp')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-gray-200 text-gray-700 hover:bg-gray-300">OFP RAW</button>
       </div>
 
@@ -439,15 +352,17 @@
         <button id="btn-log-toggle" onclick="toggleLogRecording()" class="px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-slate-200 text-slate-700 border border-slate-300">⏺ LOG: OFF</button>
         <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-amber-100 text-amber-950 border border-amber-400 cursor-pointer select-none">
           <input id="chk-manual-bar" type="checkbox" onchange="toggleManualPanel(this.checked)" class="rounded accent-amber-600" />
-          <span>👆 マニュアル打刻パネル</span>
+          <span>👆 マニュアル打刻</span>
         </label>
+        <button id="btn-wakelock-toggle" onclick="toggleWakeLock()" class="px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-slate-200 text-slate-700 border border-slate-300">🔆 スリープ防止: OFF</button>
+        <button id="btn-voice-toggle" onclick="toggleVoiceAlert()" class="px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-slate-200 text-slate-700 border border-slate-300">🔇 音声案内: OFF</button>
         <button onclick="setDepartureNow()" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300">現在時刻発</button>
       </div>
     </nav>
 
     <!-- 外部DB未検出時のフォールバック警告バナー -->
     <div id="db-missing-banner" class="hidden mx-2 mt-2 p-2.5 rounded-lg bg-amber-100 border border-amber-400 text-amber-950 text-xs flex flex-wrap items-center justify-between gap-2 no-print">
-      <div><strong>⚠ 外部DB (<code>routes_db.js</code>) が未検出です</strong>（東北道・大和〜水沢フォールバック区間のみ表示中）。GitHub Pages では <code>index.html</code> と同階層に <code>routes_db.js</code> を配置してください。</div>
+      <div><strong>⚠ 外部DB (<code>routes_db.js</code>) が未検出です</strong>（東北道フォールバック区間のみ表示中）。GitHub Pages では <code>index.html</code> と同階層に <code>routes_db.js</code> を配置してください。</div>
       <label class="px-2.5 py-1 rounded bg-amber-700 hover:bg-amber-800 text-white font-bold cursor-pointer shrink-0">
         📂 routes_db.js 読込<input type="file" accept=".js,text/javascript" onchange="loadExternalDbFile(event)" class="hidden" />
       </label>
@@ -478,7 +393,7 @@
     <!-- ==================== パネル1：時刻表（スタフ本体） ==================== -->
     <section id="panel-staff" class="flex-1 px-1.5 sm:px-2.5 pt-2 pb-16">
       <div id="staff-hint" class="no-print text-[11px] text-gray-500 mb-1.5 flex flex-wrap items-center justify-between gap-1">
-        <span>※ 各行タップで<strong>停車時分（休憩）・区間速度・記事</strong>を編集</span>
+        <span>※ 各行タップで<strong>停車時分（休憩）・区間速度・記事</strong>を編集（過去区間は固定・前方のみ再計算）</span>
         <span class="flex items-center gap-2">
           <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-yellow-200 border border-yellow-400"></span>停車</span>
           <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-200 border border-red-400"></span>オービス</span>
@@ -494,6 +409,7 @@
         <div class="bg-white rounded-xl p-3 border border-gray-200 shadow-sm">
           <div class="text-xs font-extrabold text-gray-600 mb-2">⚡ 定番行路プリセット（ワンタップ呼出）</div>
           <div class="flex flex-wrap gap-1.5">
+            <button onclick="applyPreset('sendai_morioka')" class="px-2.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">標準サンプル（仙台宮城→盛岡南・長者原5分停）</button>
             <button onclick="applyPreset('geto_down')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">夏油シャトル往路（大和→水沢・金成5分停）</button>
             <button onclick="applyPreset('geto_up')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">夏油シャトル復路（水沢→大和・直行）</button>
             <button onclick="applyPreset('kashiwa')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">常磐道 仙台東→柏（守谷SA 47分調整）</button>
@@ -524,35 +440,60 @@
         </div>
 
         <div class="bg-white rounded-xl p-3 border border-gray-200 shadow-sm space-y-3">
-          <div class="text-xs font-extrabold text-gray-700">⏱️ 行路情報・巡航速度設定（実測GPS速度ベース）</div>
+          <div class="text-xs font-extrabold text-gray-700">⏱️ ダイヤ追従モード ＆ 行路・速度設定（デフォルト＝制限速度同一）</div>
+
+          <!-- 3つの追従モード選択 -->
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+            <label class="block text-[11px] font-extrabold text-slate-700">🔄 発時刻・前方スタフ再計算モード（過去区間は常に不変）</label>
+            <select id="sel-schedule-mode" onchange="onScheduleModeChange(this.value)" class="w-full rounded-lg border border-slate-300 p-2 text-xs sm:text-sm font-bold bg-white">
+              <option value="2">2. 時刻固定 ＋ 通過実績ベースで前方ETA再計算（推奨）</option>
+              <option value="1">1. 手動リセット・時刻固定（定時ダイヤ厳守・自動シフトなし）</option>
+              <option value="3">3. 自動リセット・通過実績ベースで発時刻＆前方スタフ自動変動</option>
+            </select>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-600 pt-1">
+              <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+                <input id="chk-dual-time" type="checkbox" checked onchange="saveAppState(); renderStaff();" class="rounded" />
+                <span>実績とズレ発生時に「当初計画時刻」を括弧併記</span>
+              </label>
+              <div class="flex items-center gap-1">
+                <span>時計補正:</span>
+                <input id="inp-clock-offset" type="number" value="0" min="-600" max="600" step="1" oninput="saveAppState(); renderStaff();" class="w-14 rounded border border-gray-300 px-1 py-0.5 text-center font-bold tabular-nums bg-white" />
+                <span>秒</span>
+              </div>
+            </div>
+          </div>
+
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="col-span-2"><label class="block text-[11px] font-bold text-gray-600 mb-1">便名 / 行路名</label><input id="inp-trip-name" type="text" value="夏油シャトル 1号（下り）" oninput="renderStaff()" class="w-full rounded-lg border border-gray-300 p-1.5 text-sm font-bold" /></div>
-            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">発時刻</label><input id="inp-dep-time" type="time" value="05:45" oninput="renderStaff()" class="w-full rounded-lg border border-gray-300 p-1.5 text-sm font-bold tabular-nums" /></div>
-            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">施行日</label><input id="inp-date" type="date" oninput="renderStaff()" class="w-full rounded-lg border border-gray-300 p-1.5 text-sm font-bold tabular-nums" /></div>
-            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">運転区 / 所属</label><input id="inp-depot" type="text" value="仙台運転区" oninput="renderStaff()" class="w-full rounded-lg border border-gray-300 p-1.5 text-xs font-bold" /></div>
-            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">運転モード</label><input id="inp-mode" type="text" value="足制御（ACC不使用）" oninput="renderStaff()" class="w-full rounded-lg border border-gray-300 p-1.5 text-xs font-bold" /></div>
-            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">車両・編成</label><input id="inp-vehicle" type="text" value="普通車 / 787" oninput="renderStaff()" class="w-full rounded-lg border border-gray-300 p-1.5 text-xs font-bold" /></div>
-            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">IC加減速ロス (分)</label><input id="inp-loss" type="number" value="1.7" step="0.1" min="0" max="10" oninput="renderStaff()" class="w-full rounded-lg border border-gray-300 p-1.5 text-sm font-bold tabular-nums" /></div>
+            <div class="col-span-2"><label class="block text-[11px] font-bold text-gray-600 mb-1">便名 / 行路名</label><input id="inp-trip-name" type="text" value="みちのく高速 1号（下り）" oninput="saveAppState(); renderStaff();" class="w-full rounded-lg border border-gray-300 p-1.5 text-sm font-bold" /></div>
+            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">発時刻</label><input id="inp-dep-time" type="time" value="08:00" oninput="saveAppState(); renderStaff();" class="w-full rounded-lg border border-gray-300 p-1.5 text-sm font-bold tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">施行日</label><input id="inp-date" type="date" oninput="saveAppState(); renderStaff();" class="w-full rounded-lg border border-gray-300 p-1.5 text-sm font-bold tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">運転区 / 所属</label><input id="inp-depot" type="text" value="仙台運転区" oninput="saveAppState(); renderStaff();" class="w-full rounded-lg border border-gray-300 p-1.5 text-xs font-bold" /></div>
+            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">運転モード</label><input id="inp-mode" type="text" value="足制御（ACC不使用）" oninput="saveAppState(); renderStaff();" class="w-full rounded-lg border border-gray-300 p-1.5 text-xs font-bold" /></div>
+            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">車両・編成</label><input id="inp-vehicle" type="text" value="普通車 / 787" oninput="saveAppState(); renderStaff();" class="w-full rounded-lg border border-gray-300 p-1.5 text-xs font-bold" /></div>
+            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">IC加減速ロス (分)</label><input id="inp-loss" type="number" value="1.5" step="0.1" min="0" max="10" oninput="saveAppState(); renderStaff();" class="w-full rounded-lg border border-gray-300 p-1.5 text-sm font-bold tabular-nums" /></div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-2 border-t border-gray-100">
-            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">120規制 速度</label><input id="inp-spd-120" type="number" value="121" min="50" max="150" oninput="renderStaff()" class="w-full rounded-lg border border-gray-300 p-1.5 text-sm font-bold tabular-nums" /></div>
-            <div><label class="block text-[11px] font-bold text-sky-700 mb-1">110規制 速度</label><input id="inp-spd-110" type="number" value="111" min="50" max="145" oninput="renderStaff()" class="w-full rounded-lg border border-sky-300 bg-sky-50 p-1.5 text-sm font-bold tabular-nums" /></div>
-            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">100規制 速度</label><input id="inp-spd-100" type="number" value="102" min="50" max="140" oninput="renderStaff()" class="w-full rounded-lg border border-gray-300 p-1.5 text-sm font-bold tabular-nums" /></div>
-            <div><label class="block text-[11px] font-bold text-amber-700 mb-1">80規制 速度</label><input id="inp-spd-80" type="number" value="90" min="40" max="120" oninput="renderStaff()" class="w-full rounded-lg border border-amber-300 bg-amber-50 p-1.5 text-sm font-bold tabular-nums" /></div>
-            <div class="col-span-2 sm:col-span-1"><label class="block text-[11px] font-bold text-gray-600 mb-1">70以下 速度</label><input id="inp-spd-70" type="number" value="78" min="30" max="110" oninput="renderStaff()" class="w-full rounded-lg border border-gray-300 p-1.5 text-sm font-bold tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">120規制 速度</label><input id="inp-spd-120" type="number" value="120" min="50" max="150" oninput="saveAppState(); renderStaff();" class="w-full rounded-lg border border-gray-300 p-1.5 text-sm font-bold tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-sky-700 mb-1">110規制 速度</label><input id="inp-spd-110" type="number" value="110" min="50" max="145" oninput="saveAppState(); renderStaff();" class="w-full rounded-lg border border-sky-300 bg-sky-50 p-1.5 text-sm font-bold tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">100規制 速度</label><input id="inp-spd-100" type="number" value="100" min="50" max="140" oninput="saveAppState(); renderStaff();" class="w-full rounded-lg border border-gray-300 p-1.5 text-sm font-bold tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-amber-700 mb-1">80規制 速度</label><input id="inp-spd-80" type="number" value="80" min="40" max="120" oninput="saveAppState(); renderStaff();" class="w-full rounded-lg border border-amber-300 bg-amber-50 p-1.5 text-sm font-bold tabular-nums" /></div>
+            <div class="col-span-2 sm:col-span-1"><label class="block text-[11px] font-bold text-gray-600 mb-1">70以下 速度</label><input id="inp-spd-70" type="number" value="70" min="30" max="110" oninput="saveAppState(); renderStaff();" class="w-full rounded-lg border border-gray-300 p-1.5 text-sm font-bold tabular-nums" /></div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100 text-xs">
             <div class="flex items-center gap-2">
               <span class="font-bold text-gray-600">時刻表示形式:</span>
-              <select id="sel-time-fmt" onchange="renderStaff()" class="rounded border border-gray-300 px-2 py-1 font-bold bg-white">
+              <select id="sel-time-fmt" onchange="saveAppState(); renderStaff();" class="rounded border border-gray-300 px-2 py-1 font-bold bg-white">
                 <option value="15s">15秒単位 添字（鉄道スタフ標準）</option>
                 <option value="1m">1分単位（HH.MM）</option>
                 <option value="hms">秒フル表示（HH:MM:SS）</option>
               </select>
             </div>
-            <button onclick="resetOverrides()" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold">個別停車・速度設定をリセット</button>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="resetOverrides()" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold">個別停車・速度リセット</button>
+              <button onclick="clearSavedAppState()" class="px-2.5 py-1 rounded bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 font-bold">保存設定初期化</button>
+            </div>
           </div>
         </div>
       </div>
@@ -609,11 +550,11 @@
         <div class="bg-white rounded-xl p-3 border border-gray-200 shadow-sm">
           <div class="text-xs font-extrabold text-gray-700 mb-2">⛽ 車両燃料・燃費パラメータ</div>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
-            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">タンク容量 (L)</label><input id="fuel-tank" type="number" value="50" min="10" max="150" oninput="renderFuelPanel()" class="w-full rounded border border-gray-300 p-1.5 font-bold tabular-nums" /></div>
-            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">出発残燃料 FOB (L)</label><input id="fuel-start" type="number" value="40" min="1" max="150" oninput="renderFuelPanel()" class="w-full rounded border border-gray-300 p-1.5 font-bold tabular-nums" /></div>
-            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">高速実燃費 (km/L)</label><input id="fuel-mpg" type="number" value="15.0" step="0.5" min="3" max="50" oninput="renderFuelPanel()" class="w-full rounded border border-gray-300 p-1.5 font-bold tabular-nums" /></div>
-            <div><label class="block text-[11px] font-bold text-rose-700 mb-1">リザーブ警告 (L)</label><input id="fuel-reserve" type="number" value="10" min="1" max="50" oninput="renderFuelPanel()" class="w-full rounded border border-rose-300 bg-rose-50 p-1.5 font-bold tabular-nums" /></div>
-            <div class="col-span-2 sm:col-span-1"><label class="block text-[11px] font-bold text-gray-600 mb-1">単価 (円/L)</label><input id="fuel-price" type="number" value="175" min="50" max="400" oninput="renderFuelPanel()" class="w-full rounded border border-gray-300 p-1.5 font-bold tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">タンク容量 (L)</label><input id="fuel-tank" type="number" value="50" min="10" max="150" oninput="saveAppState(); renderFuelPanel();" class="w-full rounded border border-gray-300 p-1.5 font-bold tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">出発残燃料 FOB (L)</label><input id="fuel-start" type="number" value="40" min="1" max="150" oninput="saveAppState(); renderFuelPanel();" class="w-full rounded border border-gray-300 p-1.5 font-bold tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-gray-600 mb-1">高速実燃費 (km/L)</label><input id="fuel-mpg" type="number" value="15.0" step="0.5" min="3" max="50" oninput="saveAppState(); renderFuelPanel();" class="w-full rounded border border-gray-300 p-1.5 font-bold tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-rose-700 mb-1">リザーブ警告 (L)</label><input id="fuel-reserve" type="number" value="10" min="1" max="50" oninput="saveAppState(); renderFuelPanel();" class="w-full rounded border border-rose-300 bg-rose-50 p-1.5 font-bold tabular-nums" /></div>
+            <div class="col-span-2 sm:col-span-1"><label class="block text-[11px] font-bold text-gray-600 mb-1">単価 (円/L)</label><input id="fuel-price" type="number" value="175" min="50" max="400" oninput="saveAppState(); renderFuelPanel();" class="w-full rounded border border-gray-300 p-1.5 font-bold tabular-nums" /></div>
           </div>
         </div>
         <div id="fuel-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
@@ -621,38 +562,87 @@
       </div>
     </section>
 
-    <!-- ==================== パネル5：走行ログ・統計解析 ==================== -->
+    <!-- ==================== パネル5：走行ログ・運転ダイヤグラム・区間統計解析 ==================== -->
     <section id="panel-log" class="hidden flex-1 p-3 text-gray-900 bg-gray-50">
       <div class="max-w-4xl mx-auto space-y-3">
-        <div class="bg-white rounded-xl p-3 border border-gray-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-gray-700">📊 走行ログ記録 ＆ 速度分布統計解析</div>
-            <div id="log-status-text" class="text-[11px] text-gray-500">待機中（GPS ONまたはマニュアル打刻で記録されます）</div>
+        <!-- コントロール ＆ 過去ログアップロード -->
+        <div class="bg-white rounded-xl p-3 border border-gray-200 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-gray-700">📊 走行ログ記録 ＆ 道路版ダイヤグラム・区間統計解析</div>
+              <div id="log-status-text" class="text-[11px] text-gray-500">待機中（GPS ONまたはマニュアル打刻で記録されます）</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button id="btn-log-start2" onclick="toggleLogRecording()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">⏺ 記録開始</button>
+              <button onclick="generateDemoLog()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold">🧪 テストログ生成</button>
+              <button id="btn-log-clear" onclick="clearLogs()" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold">🗑 消去</button>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button id="btn-log-start2" onclick="toggleLogRecording()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">⏺ 記録開始</button>
-            <button onclick="generateDemoLog()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold">🧪 テスト用ログ生成</button>
-            <button id="btn-log-clear" onclick="clearLogs()" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold">🗑 消去</button>
+
+          <!-- 過去ログ（JSON / CSV）アップロード再表示バー -->
+          <div id="log-drop-zone" class="p-2.5 rounded-lg bg-sky-50 border border-dashed border-sky-400 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-extrabold text-sky-950">📂 過去のログファイルを読み込んで再表示（JSON / CSV対応）</div>
+              <div id="loaded-log-badge" class="text-[11px] text-sky-800 truncate">現在表示中：リアルタイム走行データ</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold cursor-pointer">
+                📂 JSON / CSV 選択<input type="file" accept=".json,.csv,application/json,text/csv" onchange="importPastLogFile(event)" class="hidden" />
+              </label>
+              <button id="btn-restore-live-log" onclick="switchToLiveLog()" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white font-bold">リアルタイムへ戻す</button>
+            </div>
           </div>
         </div>
 
+        <!-- 全体サマリーカード -->
         <div id="log-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
-        <div class="bg-white rounded-xl p-3 border border-gray-200 shadow-sm">
-          <div class="flex items-center justify-between mb-2">
-            <div class="text-xs font-extrabold text-gray-700">📈 速度分布ヒストグラム（階級幅 5 km/h）</div>
-            <div id="log-limit-avgs" class="text-[11px] text-gray-600 font-bold"></div>
+        <!-- 新機能：道路版運転ダイヤグラム（計画スジ vs 実績スジ） -->
+        <div class="bg-white rounded-xl p-3 border border-gray-200 shadow-sm space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-gray-800">📈 道路版 運転ダイヤグラム（縦軸：キロ程・停車場 ／ 横軸：時刻）</div>
+              <div class="text-[11px] text-gray-500 flex items-center gap-3 mt-0.5">
+                <span class="inline-flex items-center gap-1"><span class="w-4 h-0.5 bg-emerald-600 inline-block"></span>計画スジ</span>
+                <span class="inline-flex items-center gap-1"><span class="w-4 h-0.5 bg-blue-600 inline-block"></span>実績スジ（打刻・GPS軌跡）</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleDiagramInvert()" class="px-2.5 py-1 rounded bg-gray-100 hover:bg-gray-200 border border-gray-300 text-[11px] font-bold">⇅ 上下反転</button>
+              <button onclick="exportDiagramPNG()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold">📷 PNG保存</button>
+            </div>
           </div>
-          <canvas id="hist-canvas" class="w-full h-56 block"></canvas>
+          <canvas id="diagram-canvas" class="w-full h-72 sm:h-80 block border border-gray-200 rounded-lg bg-[#fcfdfb]"></canvas>
         </div>
 
+        <!-- 速度分布ヒストグラム -->
+        <div class="bg-white rounded-xl p-3 border border-gray-200 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-xs font-extrabold text-gray-700">📊 速度分布ヒストグラム（階級幅 5 km/h）</div>
+            <div id="log-limit-avgs" class="text-[11px] text-gray-600 font-bold"></div>
+          </div>
+          <canvas id="hist-canvas" class="w-full h-52 block"></canvas>
+        </div>
+
+        <!-- エクスポートボタン群 -->
         <div class="flex flex-wrap gap-2">
           <button onclick="exportSpeedSamplesCSV()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">⬇ 速度生データ CSV</button>
           <button onclick="exportPassEventsCSV()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold">⬇ 通過・着発実績 CSV</button>
+          <button onclick="exportSectionStatsCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">⬇ 区間別統計 CSV</button>
           <button onclick="exportFullLogJSON()" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">⬇ ログ一括 JSON</button>
         </div>
 
-        <div id="log-pass-table-wrap" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto"></div>
+        <!-- 新機能：区間ごとの詳細統計解析テーブル -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div class="px-3 py-2 bg-gray-100 border-b border-gray-200 text-xs font-extrabold text-gray-800">🧮 区間ごとの詳細統計解析（計画時分 vs 実測時分・区間速度分布）</div>
+          <div id="log-section-stats-wrap" class="overflow-x-auto"></div>
+        </div>
+
+        <!-- 地点別 通過・着発実績一覧 -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div class="px-3 py-2 bg-gray-100 border-b border-gray-200 text-xs font-extrabold text-gray-800">🕒 地点別 通過・着発実績一覧</div>
+          <div id="log-pass-table-wrap" class="overflow-x-auto"></div>
+        </div>
       </div>
     </section>
 
@@ -680,7 +670,7 @@
     <div id="trvis-notice-body" class="p-2 text-xs text-gray-900 max-h-36 overflow-y-auto space-y-1.5 bg-white">
       <div id="trvis-auto-notices" class="space-y-1"></div>
       <div class="no-print pt-1 border-t border-gray-200">
-        <input id="inp-custom-notice" type="text" placeholder="任意の注意事項・運転通告メモを追記..." oninput="state.customNoticeText=this.value;" class="w-full text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:border-emerald-600" />
+        <input id="inp-custom-notice" type="text" placeholder="任意の注意事項・運転通告メモを追記..." oninput="state.customNoticeText=this.value; saveAppState();" class="w-full text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:border-emerald-600" />
       </div>
     </div>
   </div>
@@ -697,7 +687,7 @@
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-gray-700 mb-1">停車時分（休憩・時間調整）</label>
+        <label class="block text-xs font-bold text-gray-700 mb-1">停車時分（休憩・時間調整）※過去区間は固定・前方のみ再計算</label>
         <div class="flex flex-wrap gap-1.5 mb-2">
           <button onclick="setModalStop(0)" class="px-2.5 py-1 rounded bg-gray-100 hover:bg-gray-200 text-xs font-bold">通過 (0分)</button>
           <button onclick="setModalStop(5)" class="px-2.5 py-1 rounded bg-yellow-100 hover:bg-yellow-200 text-xs font-bold">5分</button>
@@ -709,8 +699,15 @@
       </div>
 
       <div id="modal-spd-wrap">
-        <label class="block text-xs font-bold text-gray-700 mb-1">この区間の走行速度 km/h（空欄で自動設定）</label>
-        <input id="modal-seg-spd" type="number" min="20" max="160" placeholder="自動" class="w-full rounded-lg border border-gray-300 p-2 text-sm font-bold tabular-nums" />
+        <label class="block text-xs font-bold text-gray-700 mb-1">この区間の走行速度 km/h（空欄・自動＝規定速度設定）</label>
+        <div class="flex flex-wrap gap-1.5 mb-2">
+          <button type="button" onclick="setModalSegSpd('')" class="px-2.5 py-1 rounded bg-gray-100 hover:bg-gray-200 text-xs font-bold">自動</button>
+          <button type="button" onclick="setModalSegSpd(120)" class="px-2.5 py-1 rounded bg-sky-100 hover:bg-sky-200 text-xs font-bold tabular-nums">120</button>
+          <button type="button" onclick="setModalSegSpd(100)" class="px-2.5 py-1 rounded bg-emerald-100 hover:bg-emerald-200 text-xs font-bold tabular-nums">100</button>
+          <button type="button" onclick="setModalSegSpd(90)" class="px-2.5 py-1 rounded bg-amber-100 hover:bg-amber-200 text-xs font-bold tabular-nums">90</button>
+          <button type="button" onclick="setModalSegSpd(80)" class="px-2.5 py-1 rounded bg-rose-100 hover:bg-rose-200 text-xs font-bold tabular-nums">80</button>
+        </div>
+        <input id="modal-seg-spd" type="number" min="20" max="160" placeholder="自動（または任意の数値を入力）" class="w-full rounded-lg border border-gray-300 p-2 text-sm font-bold tabular-nums" />
       </div>
 
       <div>
@@ -733,10 +730,15 @@
 
   <script>
     // =========================================================================
-    // 1. フォールバックDB（routes_db.js 未配置時の安全起動用）
+    // 1. フォールバックDB（仙台宮城発着サンプルを含む安全起動用）
     // =========================================================================
     const FALLBACK_HWYS = [
       ['tohoku', 'E4', '東北自動車道（フォールバック）', [
+        ['th_sendai_m', '仙台宮城IC', 'SDMYG', 332.4, 38.2683, 140.8165, 'IC', 80, '(28) 仙台西道路接続・80規制'],
+        ['th_izumi_pa', '泉PA / SIC', 'IZMPA', 342.6, 38.3489, 140.8588, 'PA', 80, '(28-1) SIC・東北道中間点・80規制'],
+        ['th_izumi', '泉IC', 'IZUMI', 346.1, 38.3667, 140.8809, 'IC', 100, '(29) ★80規制境界（以北100km/h）'],
+        ['th_tomiya_jct', '富谷JCT', 'TMYJC', 349.4, 38.3991, 140.8878, 'JCT', 100, '(29-1) E6仙台北部道路接続'],
+        ['th_tsurusu', '鶴巣PA', 'TSURS', 354.4, 38.4235, 140.9142, 'PA', 100, 'GSあり・上り352.3kp注意', { hasGS: 1 }],
         ['th_taiwa', '大和IC', 'TAIWA', 357.1, 38.4426, 140.9146, 'IC', 100, '(30)'],
         ['th_ohira', '大衡IC', 'OHIRA', 360.3, 38.4704, 140.9154, 'IC', 100, '(30-1)'],
         ['th_sanbongi', '三本木PA / SIC', 'SNBNG', 366.8, 38.5239, 140.9282, 'PA', 100, '(30-2) SIC併設'],
@@ -754,10 +756,14 @@
         ['th_maesawa', '前沢SA', 'MAESW', 437.5, 39.0846, 141.1322, 'SA', 100, 'GS(24h)・★80規制境界（以北100）', { hasGS: 1 }],
         ['th_oshu_sic', '奥州スマートIC', 'OSHUS', 442.7, 39.1292, 141.1404, 'SIC', 100, '(35-1) ETC専用'],
         ['th_mizusawa', '水沢IC', 'MZUSW', 449.3, 39.1856, 141.1503, 'IC', 100, '(36) 夏油高原最寄'],
-        ['th_kitakami_k', '北上金ヶ崎IC / PA', 'KTKMK', 458.0, 39.2562, 141.1066, 'IC', 100, '(36-1) PA併設']
+        ['th_kitakami_k', '北上金ヶ崎IC / PA', 'KTKMK', 458.0, 39.2562, 141.1066, 'IC', 100, '(36-1) PA併設'],
+        ['th_kitakami_jct', '北上JCT', 'KTKJC', 461.8, 39.2810, 141.0933, 'JCT', 100, '(37) E46秋田道接続'],
+        ['th_hanamaki_s', '花巻南IC', 'HNMKS', 474.5, 39.3815, 141.0990, 'IC', 120, '(38-1) ★120km/h規制開始'],
+        ['th_morioka_s', '盛岡南IC', 'MRKMS', 505.1, 39.6345, 141.1315, 'IC', 100, '(41) ★120km/h規制境界']
       ]]
     ];
 
+    const STORAGE_KEY = 'hwy_staff_v080_state';
     let HIGHWAYS = {};
     let JCT_CONNECTIONS = [];
     let NODE_MAP = {};
@@ -773,11 +779,10 @@
       stopCount: 0,
       totalStopMin: 0,
       isCustomRoute: false,
-      overrides: { th_kannari: { stopMin: 5 } },
+      overrides: { th_chojahara: { stopMin: 5 } },
       markers: {},
       castAck: { stop: false, next: false },
       timsDayMode: false,
-      isRunning: true,
       trvisHeaderOpen: true,
       trvisNoticeOpen: true,
       customNoticeText: '',
@@ -785,12 +790,18 @@
       deviceMode: 'auto',
       customPx: 720,
       theme: 'trvis',
+      scheduleMode: '2', // '1':定時固定, '2':時刻固定＋前方ETA再計算, '3':自動リセット＋実績自動変動
       editingIdx: -1,
+      wakeLock: { enabled: false, sentinel: null },
+      voice: { enabled: false, announcedKeys: {} },
       manual: {
         enabled: false,
         targetIdx: 0,
         arrivedAtTarget: false,
-        etaDeltaSec: 0
+        etaDeltaSec: 0,
+        lastStampSec: null,
+        autoProgDist: 0,
+        autoRemDist: 0
       },
       gps: {
         enabled: false, watchId: null, simActive: false, simTimer: null,
@@ -802,7 +813,9 @@
       },
       log: {
         recording: false, startedAt: null, speedSamples: [],
-        passEvents: {}, lastPassedIdx: -1, clearArmed: false
+        passEvents: {}, clearArmed: false,
+        importedLog: null, // 過去ログアップロード再表示用 { fileName, tripName, startedAt, passEvents, speedSamples, routeNodes }
+        diagramInvert: false
       }
     };
 
@@ -813,9 +826,11 @@
       return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
     function pad2(n) { return String(Math.floor(n)).padStart(2, '0'); }
+    function getClockOffsetSec() { return Number(document.getElementById('inp-clock-offset')?.value) || 0; }
     function getNowSec() {
       const now = new Date();
-      return now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const raw = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      return ((raw + getClockOffsetSec()) % 86400 + 86400) % 86400;
     }
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -823,7 +838,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add('hidden'), 2400);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
     function haversineKm(lat1, lon1, lat2, lon2) {
       if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return 0;
@@ -833,7 +848,7 @@
       return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
     function parseTimeToSec(str) {
-      const p = String(str || '05:45').split(':').map(Number);
+      const p = String(str || '08:00').split(':').map(Number);
       return ((p[0] || 0) * 3600 + (p[1] || 0) * 60 + (p[2] || 0)) % 86400;
     }
     function round15(sec) { return Math.round(sec / 15) * 15; }
@@ -878,7 +893,182 @@
     }
 
     // =========================================================================
-    // 3. DB読み込み・ダイクストラ最短経路探索
+    // 3. 永続化（localStorage）・Wake Lock・音声案内
+    // =========================================================================
+    function saveAppState() {
+      try {
+        const data = {
+          theme: state.theme,
+          fontScale: state.fontScale,
+          deviceMode: state.deviceMode,
+          customPx: state.customPx,
+          scheduleMode: state.scheduleMode,
+          dualTime: !!document.getElementById('chk-dual-time')?.checked,
+          clockOffset: getClockOffsetSec(),
+          forceAll: !!document.getElementById('chk-force-all')?.checked,
+          fromHwy: document.getElementById('sel-from-hwy')?.value,
+          fromPt: document.getElementById('sel-from-pt')?.value,
+          toHwy: document.getElementById('sel-to-hwy')?.value,
+          toPt: document.getElementById('sel-to-pt')?.value,
+          tripName: document.getElementById('inp-trip-name')?.value,
+          depTime: document.getElementById('inp-dep-time')?.value,
+          depot: document.getElementById('inp-depot')?.value,
+          mode: document.getElementById('inp-mode')?.value,
+          vehicle: document.getElementById('inp-vehicle')?.value,
+          loss: document.getElementById('inp-loss')?.value,
+          speeds: {
+            s120: document.getElementById('inp-spd-120')?.value,
+            s110: document.getElementById('inp-spd-110')?.value,
+            s100: document.getElementById('inp-spd-100')?.value,
+            s80:  document.getElementById('inp-spd-80')?.value,
+            s70:  document.getElementById('inp-spd-70')?.value
+          },
+          timeFmt: document.getElementById('sel-time-fmt')?.value,
+          overrides: state.overrides,
+          customNoticeText: state.customNoticeText,
+          fuel: {
+            tank: document.getElementById('fuel-tank')?.value,
+            start: document.getElementById('fuel-start')?.value,
+            mpg: document.getElementById('fuel-mpg')?.value,
+            reserve: document.getElementById('fuel-reserve')?.value,
+            price: document.getElementById('fuel-price')?.value
+          }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function loadSavedAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        if (d.theme) { state.theme = d.theme; document.getElementById('sel-theme').value = d.theme; setTheme(d.theme); }
+        if (d.fontScale) { state.fontScale = d.fontScale; document.getElementById('sel-font-scale').value = d.fontScale; }
+        if (d.deviceMode) { state.deviceMode = d.deviceMode; document.getElementById('sel-device').value = d.deviceMode; }
+        if (d.customPx) { state.customPx = d.customPx; document.getElementById('inp-custom-px').value = d.customPx; }
+        if (d.scheduleMode) { state.scheduleMode = d.scheduleMode; document.getElementById('sel-schedule-mode').value = d.scheduleMode; }
+        if (d.dualTime !== undefined) document.getElementById('chk-dual-time').checked = !!d.dualTime;
+        if (d.clockOffset !== undefined) document.getElementById('inp-clock-offset').value = d.clockOffset;
+        if (d.forceAll !== undefined) document.getElementById('chk-force-all').checked = !!d.forceAll;
+        if (d.tripName) document.getElementById('inp-trip-name').value = d.tripName;
+        if (d.depTime) document.getElementById('inp-dep-time').value = d.depTime;
+        if (d.depot) document.getElementById('inp-depot').value = d.depot;
+        if (d.mode) document.getElementById('inp-mode').value = d.mode;
+        if (d.vehicle) document.getElementById('inp-vehicle').value = d.vehicle;
+        if (d.loss !== undefined) document.getElementById('inp-loss').value = d.loss;
+        if (d.speeds) {
+          if (d.speeds.s120) document.getElementById('inp-spd-120').value = d.speeds.s120;
+          if (d.speeds.s110) document.getElementById('inp-spd-110').value = d.speeds.s110;
+          if (d.speeds.s100) document.getElementById('inp-spd-100').value = d.speeds.s100;
+          if (d.speeds.s80)  document.getElementById('inp-spd-80').value  = d.speeds.s80;
+          if (d.speeds.s70)  document.getElementById('inp-spd-70').value  = d.speeds.s70;
+        }
+        if (d.timeFmt) document.getElementById('sel-time-fmt').value = d.timeFmt;
+        if (d.overrides) state.overrides = d.overrides;
+        if (d.customNoticeText) {
+          state.customNoticeText = d.customNoticeText;
+          document.getElementById('inp-custom-notice').value = d.customNoticeText;
+        }
+        if (d.fuel) {
+          if (d.fuel.tank) document.getElementById('fuel-tank').value = d.fuel.tank;
+          if (d.fuel.start) document.getElementById('fuel-start').value = d.fuel.start;
+          if (d.fuel.mpg) document.getElementById('fuel-mpg').value = d.fuel.mpg;
+          if (d.fuel.reserve) document.getElementById('fuel-reserve').value = d.fuel.reserve;
+          if (d.fuel.price) document.getElementById('fuel-price').value = d.fuel.price;
+        }
+        if (d.fromHwy && HIGHWAYS[d.fromHwy] && d.toHwy && HIGHWAYS[d.toHwy]) {
+          document.getElementById('sel-from-hwy').value = d.fromHwy; populatePointSelect('from');
+          if (d.fromPt && NODE_MAP[d.fromPt]) document.getElementById('sel-from-pt').value = d.fromPt;
+          document.getElementById('sel-to-hwy').value = d.toHwy; populatePointSelect('to');
+          if (d.toPt && NODE_MAP[d.toPt]) document.getElementById('sel-to-pt').value = d.toPt;
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function clearSavedAppState() {
+      localStorage.removeItem(STORAGE_KEY);
+      applyPreset('sendai_morioka');
+      showToast('保存設定を初期化し、標準サンプル（仙台宮城発着）へ戻しました');
+    }
+
+    async function toggleWakeLock() {
+      const btn = document.getElementById('btn-wakelock-toggle');
+      if (!state.wakeLock.enabled) {
+        if ('wakeLock' in navigator) {
+          try {
+            state.wakeLock.sentinel = await navigator.wakeLock.request('screen');
+            state.wakeLock.enabled = true;
+            state.wakeLock.sentinel.addEventListener('release', () => {
+              if (state.wakeLock.enabled && document.visibilityState === 'visible') {
+                navigator.wakeLock.request('screen').then(s => { state.wakeLock.sentinel = s; }).catch(()=>{});
+              }
+            });
+            btn.textContent = '🔆 スリープ防止: ON';
+            btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-emerald-600 text-white border border-emerald-700';
+            showToast('画面スリープ防止（Wake Lock）を有効化しました');
+          } catch (err) {
+            showToast('スリープ防止の取得に失敗しました: ' + err.message);
+          }
+        } else {
+          showToast('このブラウザは Wake Lock API に非対応です（端末設定で画面消灯時間を延長してください）');
+        }
+      } else {
+        state.wakeLock.enabled = false;
+        if (state.wakeLock.sentinel) {
+          try { await state.wakeLock.sentinel.release(); } catch (e) {}
+          state.wakeLock.sentinel = null;
+        }
+        btn.textContent = '🔆 スリープ防止: OFF';
+        btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-slate-200 text-slate-700 border border-slate-300';
+        showToast('画面スリープ防止を解除しました');
+      }
+    }
+
+    function playBeep(freq = 880, dur = 0.08) {
+      if (!state.voice.enabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function speakAlert(key, text) {
+      if (!state.voice.enabled || state.voice.announcedKeys[key]) return;
+      state.voice.announcedKeys[key] = true;
+      playBeep(980, 0.1);
+      if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ja-JP'; u.rate = 1.1;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function toggleVoiceAlert() {
+      state.voice.enabled = !state.voice.enabled;
+      const btn = document.getElementById('btn-voice-toggle');
+      if (state.voice.enabled) {
+        btn.textContent = '🔊 音声案内: ON';
+        btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-indigo-600 text-white border border-indigo-700';
+        playBeep(1046, 0.12);
+        showToast('接近音声アラート（オービス・規制低下・停車SA）を有効にしました');
+      } else {
+        btn.textContent = '🔇 音声案内: OFF';
+        btn.className = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-slate-200 text-slate-700 border border-slate-300';
+        showToast('音声案内をOFFにしました');
+      }
+    }
+
+    // =========================================================================
+    // 4. DB読み込み・ダイクストラ最短経路探索
     // =========================================================================
     function loadDatabaseFromGlobals() {
       const hasExt = Array.isArray(window.RAW_HWYS) && window.RAW_HWYS.length > 0;
@@ -905,8 +1095,8 @@
       const subEl = document.getElementById('topbar-sub');
       if (subEl) {
         subEl.textContent = (hasExt && window.HWY_DB_META)
-          ? `Ver 0.71a / DB:${window.HWY_DB_META.version}（${window.HWY_DB_META.phaseLabel}）`
-          : 'Ver 0.71a（フォールバック動作中・routes_db.js未検出）';
+          ? `Ver 0.80 / DB:${window.HWY_DB_META.version}（${window.HWY_DB_META.phaseLabel}）`
+          : 'Ver 0.80（フォールバック動作中・routes_db.js未検出）';
       }
       buildGraphIndex();
     }
@@ -921,7 +1111,7 @@
           (new Function(text))();
           loadDatabaseFromGlobals();
           populateHighwaySelects();
-          applyPreset('geto_down');
+          applyPreset('sendai_morioka');
           showToast('routes_db.js を読み込みました');
         } catch (err) {
           showToast('DB読込エラー: ' + err.message);
@@ -1032,7 +1222,7 @@
     }
 
     // =========================================================================
-    // 4. セレクトボックス・ルート構築・時刻＆燃料計算
+    // 5. セレクトボックス・ルート構築・時刻計算（過去不変性＋前方ETA再計算）
     // =========================================================================
     function populateHighwaySelects() {
       const hwys = Object.values(HIGHWAYS);
@@ -1053,7 +1243,7 @@
       if (!ptSel || !hwy) return;
       const prev = ptSel.value;
       ptSel.innerHTML = hwy.points.map(p =>
-        `<option value="${esc(p.id)}">[${p.kp.toFixed(1)}kp] ${esc(p.name)}${p.hasGS ? ' (GS)' : ''}</option>`
+        `<option value="${esc(p.id)}">[キロ程 ${p.kp.toFixed(1)} k] ${esc(p.name)}${p.hasGS ? ' (GS)' : ''}</option>`
       ).join('');
       if (prev && hwy.points.some(p => p.id === prev)) ptSel.value = prev;
     }
@@ -1072,8 +1262,11 @@
       state.manual.targetIdx = 0;
       state.manual.arrivedAtTarget = false;
       state.manual.etaDeltaSec = 0;
+      state.manual.lastStampSec = null;
       state.gps.lastScrollIdx = -1;
       state.gps.originStarted = false;
+      state.voice.announcedKeys = {};
+      saveAppState();
       renderStaff();
     }
 
@@ -1087,12 +1280,24 @@
       showToast('入口と出口を入れ替えました');
     }
 
+    function onScheduleModeChange(val) {
+      state.scheduleMode = val;
+      saveAppState();
+      renderStaff();
+      const labels = {
+        '1': 'モード1：手動リセット・時刻固定（定時ダイヤ厳守）',
+        '2': 'モード2：時刻固定＋通過実績ベース前方ETA再計算',
+        '3': 'モード3：自動リセット＋通過実績ベース自動変動'
+      };
+      showToast(labels[val] || '');
+    }
+
     function getTargetSpeedForLimit(lim) {
-      const s120 = Number(document.getElementById('inp-spd-120')?.value) || 121;
-      const s110 = Number(document.getElementById('inp-spd-110')?.value) || 111;
-      const s100 = Number(document.getElementById('inp-spd-100')?.value) || 102;
-      const s80  = Number(document.getElementById('inp-spd-80')?.value)  || 90;
-      const s70  = Number(document.getElementById('inp-spd-70')?.value)  || 78;
+      const s120 = Number(document.getElementById('inp-spd-120')?.value) || 120;
+      const s110 = Number(document.getElementById('inp-spd-110')?.value) || 110;
+      const s100 = Number(document.getElementById('inp-spd-100')?.value) || 100;
+      const s80  = Number(document.getElementById('inp-spd-80')?.value)  || 80;
+      const s70  = Number(document.getElementById('inp-spd-70')?.value)  || 70;
       if (lim >= 120) return s120;
       if (lim >= 110) return s110;
       if (lim >= 100) return s100;
@@ -1101,11 +1306,17 @@
       return Math.max(30, lim);
     }
 
+    /**
+     * 時刻計算・スジ引き直しエンジン（Ver 0.80）
+     * - 過去区間の不変性保証：passEvents記録済み・通過済み区間は過去の時刻を変更しない
+     * - 前方波及のみ：途中の休憩時間追加・修正時は、その地点の発時刻および未通過の前方区間のみを再計算
+     * - 通過実績ベース前方ETA再計算：モード2/3時は直近の実績打刻時刻をアンカーに未通過区間のETAを積み上げ再計算
+     */
     function computeSchedule() {
       const nodes = state.routeNodes;
       if (!nodes || nodes.length === 0) { state.computedRows = []; return; }
 
-      const depSec0 = parseTimeToSec(document.getElementById('inp-dep-time')?.value || '05:45');
+      const depSec0 = parseTimeToSec(document.getElementById('inp-dep-time')?.value || '08:00');
       const lossMin = Number(document.getElementById('inp-loss')?.value) || 0;
       const lossHalfSec = (lossMin * 60) / 2;
 
@@ -1113,13 +1324,12 @@
       const fuelMpg = Math.max(1, Number(document.getElementById('fuel-mpg')?.value) || 15);
       const fuelReserve = Number(document.getElementById('fuel-reserve')?.value) || 10;
 
-      const activeDelta = state.gps.enabled ? state.gps.etaDeltaSec : (state.manual.enabled ? state.manual.etaDeltaSec : 0);
-
-      let curSec = depSec0;
+      // 1) まず基準計画ダイヤ（当初スジ）を算出
+      let planCur = depSec0;
       let cumDist = 0;
       let stopCount = 0;
       let totalStopMin = 0;
-      const rows = [];
+      const baseRows = [];
 
       nodes.forEach((node, idx) => {
         const ov = state.overrides[node.id] || {};
@@ -1133,7 +1343,7 @@
           if (idx === 1) runSec += lossHalfSec;
           if (idx === nodes.length - 1) runSec += lossHalfSec;
         }
-        curSec += runSec;
+        planCur += runSec;
         cumDist += distKm;
 
         const isOrigin = idx === 0;
@@ -1142,28 +1352,114 @@
         const isStop = stopMin > 0;
         if (isStop) { stopCount++; totalStopMin += stopMin; }
 
-        const planArrSec = curSec;
-        const planDepSec = curSec + stopMin * 60;
-        curSec = planDepSec;
+        const planArrSec = planCur;
+        const planDepSec = planCur + stopMin * 60;
+        planCur = planDepSec;
 
         const efob = Math.max(0, fuelStart - (cumDist / fuelMpg));
         const fuelWarn = efob <= fuelReserve;
         const noteText = (ov.note !== undefined && ov.note !== '') ? ov.note : (node.note || '');
         const passEv = state.log.passEvents[node.id] || null;
 
-        rows.push({
+        baseRows.push({
           idx, node, isOrigin, isDest, isStop, stopMin,
           distKm, cumDist, limit, runSpd, runSec,
           planArrSec, planDepSec,
-          etaArrSec: planArrSec + activeDelta,
-          etaDepSec: planDepSec + activeDelta,
+          etaArrSec: planArrSec,
+          etaDepSec: planDepSec,
+          isPastLocked: false,
           efob, fuelWarn, noteText, passEv
         });
       });
 
-      state.computedRows = rows;
+      // 2) 過去不変性保証 ＋ 通過実績ベース前方ETA再計算（モード1 / 2 / 3）
+      const mode = state.scheduleMode || '2';
+      let lastStampedIdx = -1;
+      baseRows.forEach((r, i) => {
+        if (r.passEv && (r.passEv.actualDepSec != null || r.passEv.actualArrSec != null || r.passEv.actualSec != null)) {
+          lastStampedIdx = i;
+        }
+      });
+
+      if (mode === '1' || lastStampedIdx < 0) {
+        // モード1（時刻固定）または未打刻：計画時刻をそのまま使用
+        baseRows.forEach(r => {
+          r.etaArrSec = r.planArrSec;
+          r.etaDepSec = r.planDepSec;
+        });
+      } else {
+        // モード2 / モード3：直近の実績アンカー以降のみ前方再計算（過去区間は不変固定）
+        const anchorRow = baseRows[lastStampedIdx];
+        const ev = anchorRow.passEv;
+
+        // 過去区間は計画・実績ともに固定ロック
+        for (let i = 0; i < lastStampedIdx; i++) {
+          baseRows[i].isPastLocked = true;
+          baseRows[i].etaArrSec = baseRows[i].planArrSec;
+          baseRows[i].etaDepSec = baseRows[i].planDepSec;
+        }
+
+        // アンカー地点自身の着・発時刻計算（SA到着後に休憩時間を追加・修正した場合、着時刻は固定で発時刻以降だけ前方へ押し出す）
+        anchorRow.isPastLocked = true;
+        let forwardSec = 0;
+        if (ev.actualDepSec != null && !(anchorRow.isStop && ev.actualArrSec != null && ev.actualDepSec === ev.actualArrSec)) {
+          // すでに発（通過）打刻済み
+          anchorRow.etaArrSec = ev.actualArrSec != null ? ev.actualArrSec : anchorRow.planArrSec;
+          anchorRow.etaDepSec = ev.actualDepSec;
+          forwardSec = ev.actualDepSec;
+        } else if (ev.actualArrSec != null) {
+          // SA/PAに着打刻済みで現在停車中：着時刻は実着時刻に固定し、発時刻＝実着時刻＋設定休憩時間 で前方へ再計算
+          anchorRow.etaArrSec = ev.actualArrSec;
+          anchorRow.etaDepSec = ev.actualArrSec + anchorRow.stopMin * 60;
+          forwardSec = anchorRow.etaDepSec;
+        } else {
+          const fallbackAct = ev.actualSec ?? anchorRow.planDepSec;
+          anchorRow.etaArrSec = anchorRow.planArrSec;
+          anchorRow.etaDepSec = fallbackAct;
+          forwardSec = fallbackAct;
+        }
+
+        // GPS連続測位中（アンカー地点よりさらに先へ進んでいる場合）は現在位置の進捗ズレも加味
+        if (state.gps.enabled && state.gps.nextIdx > lastStampedIdx && state.gps.originStarted) {
+          const nxt = baseRows[state.gps.nextIdx];
+          const prv = baseRows[state.gps.nextIdx - 1];
+          if (nxt && prv) {
+            const frac = nxt.distKm > 0 ? Math.max(0, Math.min(1, 1 - state.gps.remToNextKm / nxt.distKm)) : 0;
+            const segRun = (nxt.distKm / nxt.runSpd) * 3600;
+            const nowS = getNowSec();
+            // アンカーから現在位置までの経過を考慮して前方ETAを連続補正
+            const remSecToNext = segRun * (1 - frac);
+            nxt.etaArrSec = nowS + remSecToNext;
+            nxt.etaDepSec = nxt.etaArrSec + nxt.stopMin * 60;
+            forwardSec = nxt.etaDepSec;
+            for (let j = state.gps.nextIdx + 1; j < baseRows.length; j++) {
+              const rj = baseRows[j];
+              let rSec = rj.distKm > 0 ? (rj.distKm / rj.runSpd) * 3600 : 0;
+              if (j === baseRows.length - 1) rSec += lossHalfSec;
+              forwardSec += rSec;
+              rj.etaArrSec = forwardSec;
+              rj.etaDepSec = forwardSec + rj.stopMin * 60;
+              forwardSec = rj.etaDepSec;
+            }
+          }
+        } else {
+          // マニュアル打刻またはアンカー直後からの積み上げ前方再計算
+          for (let j = lastStampedIdx + 1; j < baseRows.length; j++) {
+            const rj = baseRows[j];
+            let rSec = rj.distKm > 0 ? (rj.distKm / rj.runSpd) * 3600 : 0;
+            if (j === 1) rSec += lossHalfSec;
+            if (j === baseRows.length - 1) rSec += lossHalfSec;
+            forwardSec += rSec;
+            rj.etaArrSec = forwardSec;
+            rj.etaDepSec = forwardSec + rj.stopMin * 60;
+            forwardSec = rj.etaDepSec;
+          }
+        }
+      }
+
+      state.computedRows = baseRows;
       state.totalDist = cumDist;
-      state.totalSec = rows.length > 1 ? (rows[rows.length - 1].planArrSec - depSec0) : 0;
+      state.totalSec = baseRows.length > 1 ? (baseRows[baseRows.length - 1].planArrSec - depSec0) : 0;
       const pureRunSec = Math.max(1, state.totalSec - totalStopMin * 60);
       state.avgSpeed = state.totalDist > 0 ? (state.totalDist / (pureRunSec / 3600)) : 0;
       state.stopCount = stopCount;
@@ -1171,7 +1467,7 @@
     }
 
     // =========================================================================
-    // 5. 画面幅・密度・フォントスケール・テーマ制御
+    // 6. 画面幅・密度・フォントスケール・テーマ制御
     // =========================================================================
     function getEffectiveWidth() {
       const map = { ipad_air: 820, ipad_mini: 744, iphone_pm: 440, pixel: 412, custom: state.customPx };
@@ -1224,8 +1520,9 @@
     function setFontScale(sc) {
       state.fontScale = sc;
       applyDeviceShellWidth();
+      saveAppState();
       renderStaff();
-      showToast(sc === '2x' ? '車載大型フォント（2x・改行防止）に切替' : '標準フォント（1x）に切替');
+      showToast(sc === '2x' ? '車載大型フォント（2x）に切替' : '標準フォント（1x）に切替');
     }
 
     function setDeviceMode(mode) {
@@ -1236,12 +1533,14 @@
         wrap.classList.toggle('flex', mode === 'custom');
       }
       applyDeviceShellWidth();
+      saveAppState();
       renderStaff();
     }
 
     function setCustomPx(val) {
       state.customPx = Math.max(320, Math.min(1800, Number(val) || 720));
       applyDeviceShellWidth();
+      saveAppState();
       renderStaff();
     }
 
@@ -1262,6 +1561,7 @@
       }[t] || { bg: '#4f8134', label: 'STAFF' };
       if (bar) bar.style.backgroundColor = themeMeta.bg;
       if (badge) badge.textContent = themeMeta.label;
+      saveAppState();
       renderStaff();
     }
 
@@ -1286,7 +1586,7 @@
     }
 
     // =========================================================================
-    // 6. 常時テレメトリバー ＆ マニュアル打刻パネル
+    // 7. 常時テレメトリバー ＆ 手動モード自動キロ程進行 ＆ マニュアル打刻パネル
     // =========================================================================
     function updateAlwaysTelemetry() {
       const rows = state.computedRows;
@@ -1314,12 +1614,33 @@
         curSpdText = state.gps.speedKmh != null ? Math.round(state.gps.speedKmh) : '--';
         curLimit = nextRow.limit;
       } else {
+        // GPSなし・手動打刻モード時：直前打刻時刻＋設定速度からキロ程と残り距離を自動進行計算
         const tIdx = Math.max(0, Math.min(rows.length - 1, state.manual.targetIdx));
         const baseIdx = Math.max(0, tIdx - 1);
         nextRow = rows[tIdx];
-        curKp = rows[baseIdx].node.effKp ?? rows[baseIdx].node.kp ?? 0;
-        remKm = tIdx === 0 ? (rows[1]?.distKm || 0) : nextRow.distKm;
-        curSpdText = nextRow.runSpd ? `${nextRow.runSpd}` : '--';
+        const baseRow = rows[baseIdx];
+        const baseKp = baseRow.node.effKp ?? baseRow.node.kp ?? 0;
+        const targetKp = nextRow.node.effKp ?? nextRow.node.kp ?? baseKp;
+
+        if (state.manual.enabled && state.manual.lastStampSec != null && tIdx > 0 && !state.manual.arrivedAtTarget) {
+          const nowS = getNowSec();
+          const elapsedSec = Math.max(0, (nowS - state.manual.lastStampSec + 86400) % 86400);
+          const estSpd = nextRow.runSpd || 100;
+          const segDist = Math.max(0.1, nextRow.distKm || Math.abs(targetKp - baseKp));
+          const movedKm = Math.min(segDist, (elapsedSec / 3600) * estSpd);
+          const ratio = Math.max(0, Math.min(1, movedKm / segDist));
+          curKp = baseKp + (targetKp - baseKp) * ratio;
+          remKm = Math.max(0, segDist - movedKm);
+          curSpdText = `${estSpd}`;
+        } else if (state.manual.arrivedAtTarget) {
+          curKp = targetKp;
+          remKm = 0.0;
+          curSpdText = '0';
+        } else {
+          curKp = baseKp;
+          remKm = tIdx === 0 ? (rows[1]?.distKm || 0) : nextRow.distKm;
+          curSpdText = nextRow.runSpd ? `${nextRow.runSpd}` : '--';
+        }
         curLimit = nextRow.limit;
       }
 
@@ -1379,18 +1700,18 @@
       if (subEl) {
         const kpStr = (r.node.effKp ?? r.node.kp ?? 0).toFixed(1);
         const planStr = r.isStop
-          ? `計画 ${formatHHMM(r.planArrSec)}着 / ${formatHHMM(r.planDepSec)}発`
-          : (r.isOrigin ? `計画 ${formatHHMM(r.planDepSec)}発` : `計画 ${formatHHMM(r.planArrSec)}通過`);
-        subEl.textContent = `${kpStr} kp / 区間 ${r.distKm.toFixed(1)} km / ${planStr}`;
+          ? `予定 ${formatHHMM(r.etaArrSec)}着 / ${formatHHMM(r.etaDepSec)}発`
+          : (r.isOrigin ? `予定 ${formatHHMM(r.etaDepSec)}発` : `予定 ${formatHHMM(r.etaArrSec)}通過`);
+        subEl.textContent = `キロ程 ${kpStr} k / 区間 ${r.distKm.toFixed(1)} km / ${planStr}`;
       }
       if (deltaEl) {
         const d = state.manual.etaDeltaSec;
         deltaEl.textContent = `計画比 ${formatDeltaSec(d)}`;
         deltaEl.className = Math.abs(d) <= 60
-          ? 'px-2.5 py-1 rounded-lg bg-emerald-700/80 text-white text-sm font-black dia-num shrink-0 nowrap-cell'
+          ? 'px-2.5 py-1 rounded-lg bg-emerald-700/80 text-white text-sm font-black dia-num nowrap-cell'
           : (d > 60
-            ? 'px-2.5 py-1 rounded-lg bg-rose-600 text-white text-sm font-black dia-num shrink-0 nowrap-cell'
-            : 'px-2.5 py-1 rounded-lg bg-sky-600 text-white text-sm font-black dia-num shrink-0 nowrap-cell');
+            ? 'px-2.5 py-1 rounded-lg bg-rose-600 text-white text-sm font-black dia-num nowrap-cell'
+            : 'px-2.5 py-1 rounded-lg bg-sky-600 text-white text-sm font-black dia-num nowrap-cell');
       }
       if (btnArr) {
         btnArr.disabled = r.isOrigin;
@@ -1428,7 +1749,9 @@
         source: 'manual'
       };
       state.manual.arrivedAtTarget = true;
+      state.manual.lastStampSec = nowSec;
       state.manual.etaDeltaSec = nowSec - r.planArrSec;
+      playBeep(880, 0.08);
       showToast(`【着打刻】${r.node.name} ${formatHHMMSS(nowSec)}`);
       renderStaff();
       if (currentTab === 'log') renderLogPanel();
@@ -1441,6 +1764,14 @@
       const nowSec = getNowSec();
       const prev = state.log.passEvents[r.node.id] || {};
       const holdSec = prev.actualArrSec ? Math.max(0, nowSec - prev.actualArrSec) : 0;
+
+      // モード3（自動リセット）で起点出発打刻時は、発時刻入力欄も実発時刻へ自動リセット
+      if (state.scheduleMode === '3' && r.isOrigin) {
+        const depInp = document.getElementById('inp-dep-time');
+        if (depInp) depInp.value = formatHHMM(nowSec);
+        saveAppState();
+      }
+
       state.log.passEvents[r.node.id] = {
         ...prev,
         actualSec: nowSec,
@@ -1450,8 +1781,10 @@
         holdSec,
         source: 'manual'
       };
+      state.manual.lastStampSec = nowSec;
       state.manual.etaDeltaSec = nowSec - (r.isDest ? r.planArrSec : r.planDepSec);
       state.manual.arrivedAtTarget = false;
+      playBeep(1046, 0.09);
       const label = r.isDest ? '終着打刻' : (prev.actualArrSec ? '発打刻' : '通過打刻');
       showToast(`【${label}】${r.node.name} ${formatHHMMSS(nowSec)}`);
       if (state.manual.targetIdx < rows.length - 1) {
@@ -1470,7 +1803,7 @@
     }
 
     // =========================================================================
-    // 7. スタフ本体レンダリング（全8テーマ・2x改行崩れ完全防止）
+    // 8. スタフ本体レンダリング（全8テーマ・キロ程表記統一・計画/予測併記）
     // =========================================================================
     function renderStaff() {
       computeSchedule();
@@ -1530,11 +1863,7 @@
       renderStaff();
     }
 
-    function toggleTrvisHeader() {
-      state.trvisHeaderOpen = !state.trvisHeaderOpen;
-      renderStaff();
-    }
-
+    function toggleTrvisHeader() { state.trvisHeaderOpen = !state.trvisHeaderOpen; renderStaff(); }
     function toggleTrvisNotice() {
       state.trvisNoticeOpen = !state.trvisNoticeOpen;
       const body = document.getElementById('trvis-notice-body');
@@ -1558,7 +1887,7 @@
       const notices = [];
       state.computedRows.forEach(r => {
         if (r.node.isOrbis) notices.push(`<div class="text-rose-700 font-bold">🔴 オービス警戒：${esc(r.node.name)}（${esc(r.noteText)}）</div>`);
-        if (r.isStop) notices.push(`<div class="text-amber-800 font-bold">🟡 停車予定：${esc(r.node.name)}（${r.stopMin}分停車 / ${formatHHMM(r.planArrSec)}着 → ${formatHHMM(r.planDepSec)}発）</div>`);
+        if (r.isStop) notices.push(`<div class="text-amber-800 font-bold">🟡 停車予定：${esc(r.node.name)}（${r.stopMin}分停車 / ${formatHHMM(r.etaArrSec)}着 → ${formatHHMM(r.etaDepSec)}発）</div>`);
       });
       const lowLim = state.computedRows.filter(r => r.idx > 0 && r.limit <= 80);
       if (lowLim.length > 0) {
@@ -1568,13 +1897,13 @@
       box.innerHTML = notices.join('');
     }
 
-    // --- Theme 1 & 8: 電子スタフ（標準グリーン） / Night HUD ---
     function buildTrvisOrNightHTML(isNight) {
       const rows = state.computedRows;
       const dens = getDensityMode();
       const forceAll = isForceAllCols();
       const is2x = state.fontScale === '2x';
       const activeIdx = getActiveRowIndex();
+      const showDual = !!document.getElementById('chk-dual-time')?.checked;
 
       const tripName = document.getElementById('inp-trip-name')?.value || '';
       const dateStr = document.getElementById('inp-date')?.value || '';
@@ -1626,8 +1955,8 @@
         colgroup = `<colgroup><col style="width:9%"><col style="width:24%"><col style="width:15%"><col style="width:16%"><col style="width:12%"><col style="width:24%"></colgroup>`;
         thead = `<tr><th class="${thCls}">時分</th><th class="${thCls}">停車場名</th><th class="${thCls}">着</th><th class="${thCls}">発(通)</th><th class="${thCls}">走/制</th><th class="${thCls}">記事</th></tr>`;
       } else {
-        colgroup = `<colgroup><col style="width:7%"><col style="width:7%"><col style="width:21%"><col style="width:14%"><col style="width:15%"><col style="width:9%"><col style="width:8%"><col style="width:15%"><col style="width:4%"></colgroup>`;
-        thead = `<tr><th class="${thCls}">区間</th><th class="${thCls}">時分</th><th class="${thCls}">停車場名</th><th class="${thCls}">着</th><th class="${thCls}">発(通)</th><th class="${thCls}">走/制</th><th class="${thCls}">kp</th><th class="${thCls}">記事</th><th class="${thCls}">印</th></tr>`;
+        colgroup = `<colgroup><col style="width:7%"><col style="width:7%"><col style="width:21%"><col style="width:14%"><col style="width:15%"><col style="width:9%"><col style="width:9%"><col style="width:14%"><col style="width:4%"></colgroup>`;
+        thead = `<tr><th class="${thCls}">区間</th><th class="${thCls}">時分</th><th class="${thCls}">停車場名</th><th class="${thCls}">着</th><th class="${thCls}">発(通)</th><th class="${thCls}">走/制</th><th class="${thCls}">キロ程</th><th class="${thCls}">記事</th><th class="${thCls}">印</th></tr>`;
       }
 
       let prevArrH = null, prevDepH = null;
@@ -1637,15 +1966,20 @@
         if (r.isStop || r.isDest) prevArrH = arrT.hour;
         if (!r.isDest) prevDepH = depT.hour;
 
+        const arrShift = Math.abs(r.etaArrSec - r.planArrSec) >= 30;
+        const depShift = Math.abs(r.etaDepSec - r.planDepSec) >= 30;
+        const dualArrSub = (showDual && !r.isPastLocked && arrShift) ? `<div class="text-[10px] opacity-65 dia-num">(計${formatHHMM(r.planArrSec)})</div>` : '';
+        const dualDepSub = (showDual && !r.isPastLocked && depShift) ? `<div class="text-[10px] opacity-65 dia-num">(計${formatHHMM(r.planDepSec)})</div>` : '';
+
         const arrHtml = r.isOrigin
           ? `<span class="opacity-45 text-xs">(${formatHHMM(r.etaDepSec)})</span>`
           : (r.isStop || r.isDest
-            ? `<span class="time-main dia-num font-black ${stopTimeColor}">${arrT.html}</span>`
+            ? `<span class="time-main dia-num font-black ${stopTimeColor}">${arrT.html}</span>${dualArrSub}`
             : `<span class="font-black ${passColor} text-base">↓</span>`);
 
         const depHtml = r.isDest
           ? `<span class="double-bar"></span>`
-          : `<span class="time-main dia-num font-black ${r.isStop ? stopTimeColor : ''}">${depT.html}</span>`;
+          : `<span class="time-main dia-num font-black ${r.isStop ? stopTimeColor : ''}">${depT.html}</span>${dualDepSub}`;
 
         const runHtml = r.isOrigin ? '-' : `<span class="run-main dia-num font-bold">${formatRunMin(r.runSec)}</span>`;
         const kpVal = (r.node.effKp ?? r.node.kp ?? 0).toFixed(1);
@@ -1661,7 +1995,7 @@
             <td class="nowrap-cell">${runHtml}<div class="sub-meta dia-num opacity-70">${r.isOrigin ? '' : r.distKm.toFixed(1)}</div></td>
             <td class="col-name">
               <div class="station-main font-black">${esc(r.node.displayName || r.node.name)}${gsBadge}${stopBadge}</div>
-              <div class="sub-meta opacity-75 truncate"><span class="dia-num">${kpVal}kp / 制${r.limit}</span> ${esc(r.noteText)}</div>
+              <div class="sub-meta opacity-75 truncate"><span class="dia-num">キロ程 ${kpVal} k / 制${r.limit}</span> ${esc(r.noteText)}</div>
               ${actBadge}
             </td>
             <td class="nowrap-cell">${arrHtml}</td>
@@ -1673,7 +2007,7 @@
             <td class="nowrap-cell">${runHtml}<div class="sub-meta dia-num opacity-75">${r.isOrigin ? '起点' : r.distKm.toFixed(1)+'k'}</div></td>
             <td class="col-name">
               <div class="station-main font-black">${esc(r.node.displayName || r.node.name)}${gsBadge}${stopBadge}</div>
-              <div class="sub-meta dia-num opacity-75">${kpVal} kp (+${r.cumDist.toFixed(1)} km)</div>
+              <div class="sub-meta dia-num opacity-75">キロ程 ${kpVal} k (+${r.cumDist.toFixed(1)} km)</div>
               ${actBadge}
             </td>
             <td class="nowrap-cell">${arrHtml}</td>
@@ -1701,7 +2035,7 @@
           <td class="nowrap-cell">${arrHtml}</td>
           <td class="nowrap-cell">${depHtml}</td>
           <td class="nowrap-cell">${spdBlock}</td>
-          <td class="nowrap-cell dia-num sub-meta">${kpVal}<div class="opacity-65">+${r.cumDist.toFixed(1)}</div></td>
+          <td class="nowrap-cell dia-num sub-meta">キロ程 ${kpVal} k<div class="opacity-65">+${r.cumDist.toFixed(1)}</div></td>
           <td class="col-note sub-meta">${esc(r.noteText)}</td>
           <td class="nowrap-cell" onclick="cycleMarker(event, '${esc(r.node.id)}')">${mkSym}</td>
         </tr>`;
@@ -1711,13 +2045,12 @@
       return html;
     }
 
-    // --- Theme 2: 運転情報モニタ（液晶計器風） ---
     function buildTimsHTML() {
       const rows = state.computedRows;
       const activeIdx = Math.max(0, getActiveRowIndex());
       const curRow = rows[activeIdx] || rows[0];
       const nextRow = rows[Math.min(rows.length - 1, activeIdx)] || rows[0];
-      const tripName = document.getElementById('inp-trip-name')?.value || '91号';
+      const tripName = document.getElementById('inp-trip-name')?.value || '1号';
       const vehicle = document.getElementById('inp-vehicle')?.value || '普通車';
       const spdVal = state.gps.enabled && state.gps.speedKmh != null ? Math.round(state.gps.speedKmh) : (nextRow.runSpd || 0);
       const limVal = nextRow.limit || 100;
@@ -1725,7 +2058,7 @@
       const limPct = Math.min(100, Math.round((limVal / 140) * 100));
       const curKp = (curRow.node.effKp ?? curRow.node.kp ?? 0).toFixed(1);
       const efob = curRow.efob != null ? curRow.efob.toFixed(1) : '--';
-      const runState = state.manual.arrivedAtTarget ? '停車' : (spdVal < 5 ? '停車' : (spdVal > limVal ? '巡航+' : '巡航'));
+      const runState = state.manual.arrivedAtTarget ? '停車' : (spdVal < 15 ? '停車' : (spdVal > limVal ? '巡航+' : '巡航'));
       const orbisActive = nextRow.node.isOrbis;
       const lowLimActive = limVal <= 80;
       const dayCls = state.timsDayMode ? 'tims-day bg-slate-100 text-slate-900' : 'bg-[#070d19] text-slate-100';
@@ -1751,7 +2084,7 @@
             <td class="nowrap-cell">${cursor}</td>
             <td class="col-name">
               <div class="station-main font-black">${esc(r.node.displayName || r.node.name)}</div>
-              <div class="sub-meta text-sky-300 dia-num">制${r.limit} / ${(r.node.effKp ?? r.node.kp).toFixed(1)}kp</div>
+              <div class="sub-meta text-sky-300 dia-num">制${r.limit} / キロ程 ${(r.node.effKp ?? r.node.kp).toFixed(1)} k</div>
             </td>
             <td class="nowrap-cell">${arrCell}</td>
             <td class="nowrap-cell">${depCell}</td>
@@ -1761,7 +2094,7 @@
           <td class="nowrap-cell">${cursor}</td>
           <td class="col-name">
             <div class="station-main font-black">${esc(r.node.displayName || r.node.name)}${r.isStop ? `<span class="ml-1 px-1 rounded bg-amber-400 text-black text-[10px]">停${r.stopMin}m</span>` : ''}</div>
-            <div class="sub-meta text-slate-400 dia-num">${(r.node.effKp ?? r.node.kp).toFixed(1)} kp</div>
+            <div class="sub-meta text-slate-400 dia-num">キロ程 ${(r.node.effKp ?? r.node.kp).toFixed(1)} k</div>
           </td>
           <td class="nowrap-cell">${arrCell}</td>
           <td class="nowrap-cell">${depCell}</td>
@@ -1788,7 +2121,7 @@
             <div class="bg-black/50 border border-slate-700 rounded-lg p-2 space-y-1.5">
               <div class="flex items-baseline justify-between">
                 <div><span class="text-[11px] text-slate-400">速度</span> <strong class="lcd-num text-3xl font-black text-emerald-400 tims-glow-green">${spdVal}</strong> <span class="text-xs text-slate-400">km/h</span></div>
-                <div class="text-right"><span class="text-[11px] text-slate-400">現在キロ程</span> <strong class="lcd-num text-xl font-black text-cyan-300">${curKp}</strong> <span class="text-xs text-slate-400">km</span></div>
+                <div class="text-right"><span class="text-[11px] text-slate-400">キロ程</span> <strong class="lcd-num text-xl font-black text-cyan-300">${curKp}</strong> <span class="text-xs text-slate-400">k</span></div>
               </div>
               <div class="relative h-4 bg-slate-800 rounded overflow-hidden border border-slate-600">
                 <div class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400" style="width:${barPct}%"></div>
@@ -1828,19 +2161,15 @@
             <button onclick="switchTab('config')" class="tims-bezel py-2 rounded text-[11px] font-black">行路設定</button>
             <button onclick="switchTab('custom')" class="tims-bezel py-2 rounded text-[11px] font-black">全国取込</button>
             <button onclick="switchTab('fuel')" class="tims-bezel py-2 rounded text-[11px] font-black">燃料計</button>
-            <button onclick="switchTab('log')" class="tims-bezel py-2 rounded text-[11px] font-black">走行記録</button>
+            <button onclick="switchTab('log')" class="tims-bezel py-2 rounded text-[11px] font-black">ダイヤ解析</button>
             <button onclick="switchTab('ofp')" class="tims-bezel py-2 rounded text-[11px] font-black">OFP電文</button>
           </div>
         </div>
       `;
     }
 
-    function toggleTimsDayMode() {
-      state.timsDayMode = !state.timsDayMode;
-      renderStaff();
-    }
+    function toggleTimsDayMode() { state.timsDayMode = !state.timsDayMode; renderStaff(); }
 
-    // --- Theme 3: 運転支援モニタ（縦型進行） ---
     function buildCastHTML() {
       const rows = state.computedRows;
       const activeIdx = Math.max(0, getActiveRowIndex());
@@ -1909,7 +2238,6 @@
     }
     function setCastAck(k) { state.castAck[k] = !state.castAck[k]; renderStaff(); }
 
-    // --- Theme 4 & 5: 紙スタフ風（明朝 / ゴシック） ---
     function buildPaperJREHTML() { return buildPaperCommon('jre'); }
     function buildPaperJRCHTML() { return buildPaperCommon('jrc'); }
 
@@ -1932,7 +2260,7 @@
       }
 
       let colgroup = `<colgroup><col style="width:7%"><col style="width:8%"><col style="width:22%"><col style="width:14%"><col style="width:15%"><col style="width:9%"><col style="width:9%"><col style="width:16%"></colgroup>`;
-      let thead = `<tr><th>区間</th><th>時分</th><th>停車場名</th><th>着</th><th>発(通)</th><th>走/制</th><th>kp</th><th>記事</th></tr>`;
+      let thead = `<tr><th>区間</th><th>時分</th><th>停車場名</th><th>着</th><th>発(通)</th><th>走/制</th><th>キロ程</th><th>記事</th></tr>`;
       if (layout === 'compact4') {
         colgroup = `<colgroup><col style="width:12%"><col style="width:37%"><col style="width:25%"><col style="width:26%"></colgroup>`;
         thead = `<tr><th>時分</th><th>停車場名</th><th>着</th><th>発(通)</th></tr>`;
@@ -1955,7 +2283,7 @@
         if (layout === 'compact4') {
           return `<tr id="staff-row-${r.idx}" class="${getRowClass(r, activeIdx)}" onclick="openEditModal(${r.idx})">
             <td class="nowrap-cell dia-num font-bold">${r.isOrigin ? '-' : formatRunMin(r.runSec)}</td>
-            <td class="${nameCls}"><div class="station-main font-black">${esc(r.node.displayName || r.node.name)}</div><div class="sub-meta opacity-75">${kpStr}kp / 制${r.limit}</div></td>
+            <td class="${nameCls}"><div class="station-main font-black">${esc(r.node.displayName || r.node.name)}</div><div class="sub-meta opacity-75">キロ程 ${kpStr} k / 制${r.limit}</div></td>
             <td class="nowrap-cell">${arrCell}</td>
             <td class="nowrap-cell">${depCell}</td>
           </tr>`;
@@ -1963,7 +2291,7 @@
         if (layout === 'cockpit5') {
           return `<tr id="staff-row-${r.idx}" class="${getRowClass(r, activeIdx)}" onclick="openEditModal(${r.idx})">
             <td class="nowrap-cell"><span class="run-main dia-num font-bold">${r.isOrigin ? '-' : formatRunMin(r.runSec)}</span><div class="sub-meta dia-num">${r.isOrigin ? '' : r.distKm.toFixed(1)+'k'}</div></td>
-            <td class="${nameCls}"><div class="station-main font-black">${esc(r.node.displayName || r.node.name)}${r.isStop ? `<span class="ml-1 text-xs font-black">[停${r.stopMin}]</span>` : ''}</div><div class="sub-meta dia-num">${kpStr} kp</div></td>
+            <td class="${nameCls}"><div class="station-main font-black">${esc(r.node.displayName || r.node.name)}${r.isStop ? `<span class="ml-1 text-xs font-black">[停${r.stopMin}]</span>` : ''}</div><div class="sub-meta dia-num">キロ程 ${kpStr} k</div></td>
             <td class="nowrap-cell">${arrCell}</td>
             <td class="nowrap-cell">${depCell}</td>
             <td class="col-note"><div class="nowrap-cell dia-num font-bold">${r.runSpd} (${r.limit})</div><div class="sub-meta">${esc(r.noteText)}</div></td>
@@ -1976,7 +2304,7 @@
           <td class="nowrap-cell">${arrCell}</td>
           <td class="nowrap-cell">${depCell}</td>
           <td class="nowrap-cell dia-num">${r.runSpd}<div class="sub-meta">(${r.limit})</div></td>
-          <td class="nowrap-cell dia-num sub-meta">${kpStr}</td>
+          <td class="nowrap-cell dia-num sub-meta">キロ程 ${kpStr} k</td>
           <td class="col-note sub-meta">${esc(r.noteText)}</td>
         </tr>`;
       }).join('');
@@ -2003,7 +2331,6 @@
       `;
     }
 
-    // --- Theme 6 & 7: 航空FMS風（タイプB / タイプA） ---
     function buildBoeingHTML() { return buildAvionicsHTML('boeing'); }
     function buildAirbusHTML() { return buildAvionicsHTML('airbus'); }
 
@@ -2027,7 +2354,7 @@
                 <span class="font-black ${state.fontScale==='2x' ? 'text-xl' : 'text-base'} ${isAct ? accent : mainText} nowrap-cell">${wpt}</span>
                 <span class="text-xs text-slate-400 truncate">${esc(r.node.name)}${r.isStop ? ` [HOLD ${r.stopMin}M]` : ''}</span>
               </div>
-              <div class="text-[11px] text-slate-500 nowrap-cell">${r.isOrigin ? 'ORIG' : `${r.distKm.toFixed(1)}KM / KP ${(r.node.effKp ?? r.node.kp).toFixed(1)}`} ${r.node.isOrbis ? '⚠ORBIS' : ''}</div>
+              <div class="text-[11px] text-slate-500 nowrap-cell">${r.isOrigin ? 'ORIG' : `${r.distKm.toFixed(1)}KM / キロ程 ${(r.node.effKp ?? r.node.kp).toFixed(1)} k`} ${r.node.isOrbis ? '⚠ORBIS' : ''}</div>
             </div>
             <div class="text-right shrink-0 nowrap-cell">
               <div class="${state.fontScale==='2x' ? 'text-xl' : 'text-sm'} font-black ${isAct ? accent : 'text-emerald-300'}">${r.runSpd}/${r.limit}  ${eta}</div>
@@ -2049,7 +2376,7 @@
     }
 
     // =========================================================================
-    // 8. 地点編集モーダル・プリセット・カスタム行路・JSON入出力
+    // 9. 地点編集モーダル・プリセット・カスタム行路・JSON入出力
     // =========================================================================
     function openEditModal(idx) {
       const r = state.computedRows[idx];
@@ -2057,7 +2384,7 @@
       state.editingIdx = idx;
       const ov = state.overrides[r.node.id] || {};
       document.getElementById('modal-pt-title').textContent = r.node.displayName || r.node.name;
-      document.getElementById('modal-pt-sub').textContent = `${(r.node.effKp ?? r.node.kp).toFixed(1)} kp / 規制 ${r.limit} km/h`;
+      document.getElementById('modal-pt-sub').textContent = `キロ程 ${(r.node.effKp ?? r.node.kp).toFixed(1)} k / 規制 ${r.limit} km/h`;
       document.getElementById('modal-stop-min').value = ov.stopMin || 0;
       document.getElementById('modal-seg-spd').value = ov.segSpd || '';
       document.getElementById('modal-note').value = ov.note !== undefined ? ov.note : (r.node.note || '');
@@ -2066,6 +2393,7 @@
     }
 
     function setModalStop(min) { document.getElementById('modal-stop-min').value = min; }
+    function setModalSegSpd(spd) { document.getElementById('modal-seg-spd').value = spd === '' ? '' : spd; }
     function closeEditModal() { document.getElementById('edit-modal').classList.add('hidden'); state.editingIdx = -1; }
 
     function saveEditModal() {
@@ -2080,8 +2408,9 @@
         note
       };
       closeEditModal();
+      saveAppState();
       renderStaff();
-      showToast(`${r.node.name} の設定を保存しました`);
+      showToast(`${r.node.name} の設定を保存（過去不変・前方再計算済）`);
     }
 
     function stampPassNowFromModal() {
@@ -2100,6 +2429,7 @@
         actualDepSec: nowSec, depTimeStr: formatHHMMSS(nowSec),
         source: 'manual'
       };
+      state.manual.lastStampSec = nowSec;
       showToast(`通過打刻：${r.node.name} (${formatHHMMSS(nowSec)})`);
       renderStaff();
       if (currentTab === 'log') renderLogPanel();
@@ -2107,26 +2437,30 @@
 
     function resetOverrides() {
       state.overrides = {};
+      saveAppState();
       renderStaff();
       showToast('個別の停車・速度設定をリセットしました');
     }
 
     function setDepartureNow() {
       const now = new Date();
-      document.getElementById('inp-dep-time').value = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+      const sec = getNowSec();
+      document.getElementById('inp-dep-time').value = formatHHMM(sec);
+      saveAppState();
       renderStaff();
       showToast('現在時刻を発時刻に設定しました');
     }
 
     function applyPreset(key) {
       const presets = {
-        geto_down:    { fh:'tohoku', fp:'th_taiwa', th:'tohoku', tp:'th_mizusawa', name:'夏油シャトル 1号（下り）', dep:'05:45', ov:{ th_kannari:{ stopMin:5 } } },
-        geto_up:      { fh:'tohoku', fp:'th_mizusawa', th:'tohoku', tp:'th_taiwa', name:'夏油シャトル 2号（上り）', dep:'16:00', ov:{} },
-        kashiwa:      { fh:'joban', fp:'jb_sendai_e', th:'joban', tp:'jb_kashiwa', name:'常磐特急 仙台東→柏', dep:'09:00', ov:{ jb_moriya_sa:{ stopMin:47 } } },
-        hitachi_rifu: { fh:'joban', fp:'jb_hitachi_s', th:'joban', tp:'jb_rifu_shira', name:'常磐ライナー 日立→利府', dep:'10:00', ov:{} },
-        yuzawa:       { fh:'tohoku', fp:'th_sendai_m', th:'tohoku_c', tp:'tc_yuzawa', name:'みちのく横断 仙台→湯沢', dep:'07:30', ov:{} },
-        niigata:      { fh:'tohoku', fp:'th_sendai_m', th:'banetsu', tp:'be_niigata_c', name:'磐越エクスプレス 仙台→新潟', dep:'08:00', ov:{ be_bandaisan:{ stopMin:15 } } },
-        sanriku_full: { fh:'sanriku', fp:'sr_rifu_jct', th:'sanriku', tp:'sr_hachinohe_jct', name:'三陸沿岸全線 利府→八戸', dep:'06:30', ov:{} }
+        sendai_morioka: { fh:'tohoku', fp:'th_sendai_m', th:'tohoku', tp:'th_morioka_s', name:'みちのく高速 1号（仙台宮城→盛岡南）', dep:'08:00', ov:{ th_chojahara:{ stopMin:5 } } },
+        geto_down:      { fh:'tohoku', fp:'th_taiwa', th:'tohoku', tp:'th_mizusawa', name:'夏油シャトル 1号（下り）', dep:'05:45', ov:{ th_kannari:{ stopMin:5 } } },
+        geto_up:        { fh:'tohoku', fp:'th_mizusawa', th:'tohoku', tp:'th_taiwa', name:'夏油シャトル 2号（上り）', dep:'16:00', ov:{} },
+        kashiwa:        { fh:'joban', fp:'jb_sendai_e', th:'joban', tp:'jb_kashiwa', name:'常磐特急 仙台東→柏', dep:'09:00', ov:{ jb_moriya_sa:{ stopMin:47 } } },
+        hitachi_rifu:   { fh:'joban', fp:'jb_hitachi_s', th:'joban', tp:'jb_rifu_shira', name:'常磐ライナー 日立→利府', dep:'10:00', ov:{} },
+        yuzawa:         { fh:'tohoku', fp:'th_sendai_m', th:'tohoku_c', tp:'tc_yuzawa', name:'みちのく横断 仙台→湯沢', dep:'07:30', ov:{} },
+        niigata:        { fh:'tohoku', fp:'th_sendai_m', th:'banetsu', tp:'be_niigata_c', name:'磐越エクスプレス 仙台→新潟', dep:'08:00', ov:{ be_bandaisan:{ stopMin:15 } } },
+        sanriku_full:   { fh:'sanriku', fp:'sr_rifu_jct', th:'sanriku', tp:'sr_hachinohe_jct', name:'三陸沿岸全線 利府→八戸', dep:'06:30', ov:{} }
       };
       const p = presets[key];
       if (!p) return;
@@ -2220,7 +2554,7 @@
 
     function exportTripJSON() {
       const p = {
-        version: '0.71a',
+        version: '0.80',
         tripName: document.getElementById('inp-trip-name').value,
         depTime: document.getElementById('inp-dep-time').value,
         date: document.getElementById('inp-date').value,
@@ -2270,6 +2604,7 @@
             const ni = document.getElementById('inp-custom-notice');
             if (ni) ni.value = d.customNoticeText;
           }
+          saveAppState();
           renderStaff();
           switchTab('staff');
           showToast('行路JSONを読み込みました');
@@ -2281,7 +2616,7 @@
     }
 
     // =========================================================================
-    // 9. GPS測位・自動停車検出・デモ走行
+    // 10. GPS測位・自動打刻ロジック刷新（起点65km/h・停車15km/h・ハイブリッド通過・終着自動）
     // =========================================================================
     function toggleGPS() {
       state.gps.enabled = !state.gps.enabled;
@@ -2325,6 +2660,7 @@
       state.gps.lat = lat; state.gps.lon = lon; state.gps.speedKmh = speedKmh;
       const nowSec = getNowSec();
 
+      // 1) 線分直交射影で最寄り区間を特定
       let bestDist = Infinity, bestProg = 0, bestNextIdx = 1, bestRem = rows[1].distKm;
       for (let i = 0; i < rows.length - 1; i++) {
         const a = rows[i].node, b = rows[i + 1].node;
@@ -2347,42 +2683,55 @@
       state.gps.nextIdx = bestNextIdx;
       state.gps.remToNextKm = bestRem;
 
+      // 2) 起点IC自動発車判定（半径 0.30km 以内 かつ 速度 65km/h 以上で一般道フライング防止）
       const orig = rows[0];
       if (!state.gps.originStarted && orig.node.lat != null) {
         const dOrig = haversineKm(lat, lon, orig.node.lat, orig.node.lon);
-        if (dOrig <= 0.35 && speedKmh >= 50) {
+        if (dOrig <= 0.30 && speedKmh >= 65) {
           state.gps.originStarted = true;
-          if (!state.log.passEvents[orig.node.id]) {
-            state.log.passEvents[orig.node.id] = { actualSec: nowSec, timeStr: formatHHMMSS(nowSec), actualDepSec: nowSec, depTimeStr: formatHHMMSS(nowSec), source };
+          if (state.scheduleMode === '3') {
+            const depInp = document.getElementById('inp-dep-time');
+            if (depInp) depInp.value = formatHHMM(nowSec);
+            saveAppState();
           }
+          if (!state.log.passEvents[orig.node.id]) {
+            state.log.passEvents[orig.node.id] = {
+              actualSec: nowSec, timeStr: formatHHMMSS(nowSec),
+              actualDepSec: nowSec, depTimeStr: formatHHMMSS(nowSec), source
+            };
+          }
+          speakAlert('origin_start', `${orig.node.name}から本線へ流入しました。`);
         }
       }
 
+      // 3) SA/PA 停車自動検出（15.0km/h未満が30秒継続で着記録、15.0km/h以上で発記録・起点への誤上書き禁止）
       if (state.gps.originStarted) {
-        if (speedKmh < 5.0) {
+        if (speedKmh < 15.0) {
           if (state.gps.lowSpeedSinceSec == null) state.gps.lowSpeedSinceSec = nowSec;
           if (!state.gps.holdingNodeId && (nowSec - state.gps.lowSpeedSinceSec) >= 30) {
-            let nearRow = rows[bestNextIdx];
-            let minD = Infinity;
-            rows.forEach(rw => {
+            let nearRow = null, minD = Infinity;
+            rows.forEach((rw, idx) => {
+              if (idx === 0) return; // 起点への到着上書き禁止
               if (rw.node.lat != null) {
                 const dd = haversineKm(lat, lon, rw.node.lat, rw.node.lon);
                 if (dd < minD) { minD = dd; nearRow = rw; }
               }
             });
-            state.gps.holdingNodeId = nearRow.node.id;
-            const prev = state.log.passEvents[nearRow.node.id] || {};
-            state.log.passEvents[nearRow.node.id] = {
-              ...prev,
-              actualArrSec: state.gps.lowSpeedSinceSec,
-              arrTimeStr: formatHHMMSS(state.gps.lowSpeedSinceSec),
-              actualSec: prev.actualSec || state.gps.lowSpeedSinceSec,
-              timeStr: prev.timeStr || formatHHMMSS(state.gps.lowSpeedSinceSec),
-              source
-            };
-            showToast(`🅿 停車検出：${nearRow.node.name} 着記録`);
+            if (nearRow && minD <= 1.2) {
+              state.gps.holdingNodeId = nearRow.node.id;
+              const prev = state.log.passEvents[nearRow.node.id] || {};
+              state.log.passEvents[nearRow.node.id] = {
+                ...prev,
+                actualArrSec: state.gps.lowSpeedSinceSec,
+                arrTimeStr: formatHHMMSS(state.gps.lowSpeedSinceSec),
+                actualSec: prev.actualSec || state.gps.lowSpeedSinceSec,
+                timeStr: prev.timeStr || formatHHMMSS(state.gps.lowSpeedSinceSec),
+                source
+              };
+              showToast(`🅿 停車検出：${nearRow.node.name} 着記録`);
+            }
           }
-        } else if (speedKmh >= 10.0) {
+        } else {
           if (state.gps.holdingNodeId) {
             const hid = state.gps.holdingNodeId;
             const prev = state.log.passEvents[hid] || {};
@@ -2399,11 +2748,30 @@
         }
       }
 
+      // 4) 中間地点のハイブリッド通過判定（上り/下り両対応・半径0.25km接近 または ポリライン通過）
       if (state.gps.originStarted) {
-        for (let i = 1; i < bestNextIdx; i++) {
+        for (let i = 1; i < rows.length - 1; i++) {
           const rw = rows[i];
-          if (!state.log.passEvents[rw.node.id]) {
-            state.log.passEvents[rw.node.id] = { actualSec: nowSec, timeStr: formatHHMMSS(nowSec), actualDepSec: nowSec, depTimeStr: formatHHMMSS(nowSec), source };
+          if (state.log.passEvents[rw.node.id]) continue;
+          const dNode = rw.node.lat != null ? haversineKm(lat, lon, rw.node.lat, rw.node.lon) : Infinity;
+          if (dNode <= 0.25 || bestProg >= rw.cumDist) {
+            state.log.passEvents[rw.node.id] = {
+              actualSec: nowSec, timeStr: formatHHMMSS(nowSec),
+              actualDepSec: nowSec, depTimeStr: formatHHMMSS(nowSec), source
+            };
+          }
+        }
+        // 5) 終着IC（着）の自動到着確定
+        const destRow = rows[rows.length - 1];
+        if (!state.log.passEvents[destRow.node.id] && destRow.node.lat != null) {
+          const dDest = haversineKm(lat, lon, destRow.node.lat, destRow.node.lon);
+          if ((dDest <= 0.35 && speedKmh <= 75) || dDest <= 0.15) {
+            state.log.passEvents[destRow.node.id] = {
+              actualArrSec: nowSec, arrTimeStr: formatHHMMSS(nowSec),
+              actualSec: nowSec, timeStr: formatHHMMSS(nowSec),
+              actualDepSec: nowSec, depTimeStr: formatHHMMSS(nowSec), source
+            };
+            speakAlert('dest_arr', `間もなく終着、${destRow.node.name}に到着します。`);
           }
         }
       }
@@ -2414,21 +2782,39 @@
       const expectedSec = prv.planDepSec + (nxt.planArrSec - prv.planDepSec) * frac;
       state.gps.etaDeltaSec = nowSec - expectedSec;
 
+      // 音声接近アラート（オービス / 規制低下 / 停車SA）
+      if (state.gps.originStarted) {
+        if (nxt.node.isOrbis && bestRem <= 2.0) {
+          speakAlert(`orbis_${nxt.node.id}`, `注意。およそ2キロ先、オービスがあります。`);
+        }
+        if (nxt.isStop && bestRem <= 2.0) {
+          speakAlert(`stop_${nxt.node.id}`, `間もなく停車予定の${nxt.node.name}です。`);
+        }
+        if (prv && nxt.limit < prv.limit && bestRem <= 1.0) {
+          speakAlert(`lim_${nxt.node.id}`, `まもなく制限速度${nxt.limit}キロ区間です。`);
+        }
+      }
+
       document.getElementById('gps-next-name').textContent = nxt.node.name;
       document.getElementById('gps-next-rem').textContent = bestRem.toFixed(1);
       document.getElementById('gps-delta').textContent = formatDeltaSec(state.gps.etaDeltaSec);
 
+      // 6) ログ記録（section を "出発IC→到着IC" 形式・approachタグ対応で記録）
       if (state.log.recording && speedKmh >= 5.0) {
+        const segLabel = `${prv.node.name}→${nxt.node.name}`;
         state.log.speedSamples.push({
           ts: new Date().toISOString(), time: formatHHMMSS(nowSec),
           speedKmh: Number(speedKmh.toFixed(1)), cumDist: Number(bestProg.toFixed(1)),
-          kp: nxt.node.effKp ?? nxt.node.kp ?? 0, section: nxt.node.name,
+          kp: Number((prv.node.effKp ?? prv.node.kp ?? 0).toFixed(1)),
+          section: segLabel,
+          segmentId: `${prv.node.id}__${nxt.node.id}`,
+          phase: state.gps.originStarted ? 'mainline' : 'approach',
           limit: nxt.limit, lat, lon, source
         });
       }
 
       updateAlwaysTelemetry();
-      if (state.gps.lastScrollIdx !== bestNextIdx) {
+      if (state.gps.lastScrollIdx !== bestNextIdx || state.scheduleMode !== '1') {
         state.gps.lastScrollIdx = bestNextIdx;
         renderStaff();
         if (document.getElementById('chk-gps-autoscroll')?.checked && currentTab === 'staff') {
@@ -2485,7 +2871,7 @@
     }
 
     // =========================================================================
-    // 10. 燃料消費計画パネル（EFOB）
+    // 11. 燃料消費計画パネル（EFOB）
     // =========================================================================
     function renderFuelPanel() {
       computeSchedule();
@@ -2525,7 +2911,7 @@
     }
 
     // =========================================================================
-    // 11. 走行ログ・リアルタイム統計解析・ヒストグラム・エクスポート
+    // 12. 走行ログ・過去JSON/CSVアップロード再表示・道路版ダイヤグラム・区間統計解析
     // =========================================================================
     function toggleLogRecording() {
       state.log.recording = !state.log.recording;
@@ -2546,9 +2932,111 @@
       if (currentTab === 'log') renderLogPanel();
     }
 
+    function getActiveLogDataset() {
+      if (state.log.importedLog) {
+        return {
+          isImported: true,
+          fileName: state.log.importedLog.fileName,
+          tripName: state.log.importedLog.tripName,
+          startedAt: state.log.importedLog.startedAt,
+          passEvents: state.log.importedLog.passEvents || {},
+          speedSamples: state.log.importedLog.speedSamples || []
+        };
+      }
+      return {
+        isImported: false,
+        fileName: null,
+        tripName: document.getElementById('inp-trip-name')?.value || '現在行路',
+        startedAt: state.log.startedAt,
+        passEvents: state.log.passEvents,
+        speedSamples: state.log.speedSamples
+      };
+    }
+
+    function switchToLiveLog() {
+      state.log.importedLog = null;
+      renderLogPanel();
+      showToast('リアルタイム走行ログ表示へ戻しました');
+    }
+
+    function importPastLogFile(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || '').replace(/^\uFEFF/, '').trim();
+          if (file.name.toLowerCase().endsWith('.json') || text.startsWith('{')) {
+            const obj = JSON.parse(text);
+            state.log.importedLog = {
+              fileName: file.name,
+              tripName: obj.tripName || file.name,
+              startedAt: obj.startedAt || '',
+              passEvents: obj.passEvents || {},
+              speedSamples: Array.isArray(obj.speedSamples) ? obj.speedSamples : []
+            };
+          } else {
+            // CSV解析（speed_samples_*.csv または pass_events_*.csv を自動判別）
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length < 2) throw new Error('CSVデータ行が不足しています');
+            const hdr = lines[0].toLowerCase();
+            if (hdr.includes('speed_kmh')) {
+              const samples = [];
+              for (let i = 1; i < lines.length; i++) {
+                const c = lines[i].split(',').map(s => s.replace(/^"|"$/g, '').trim());
+                samples.push({
+                  ts: c[0] || '', time: c[1] || '',
+                  speedKmh: Number(c[2]) || 0, cumDist: Number(c[3]) || 0,
+                  kp: Number(c[4]) || 0, section: c[5] || '',
+                  limit: Number(c[6]) || 100,
+                  lat: c[7] ? Number(c[7]) : null, lon: c[8] ? Number(c[8]) : null,
+                  source: c[9] || 'csv'
+                });
+              }
+              state.log.importedLog = {
+                fileName: file.name, tripName: file.name, startedAt: samples[0]?.ts || '',
+                passEvents: {}, speedSamples: samples
+              };
+            } else if (hdr.includes('actual_arr') || hdr.includes('actual_dep')) {
+              const pe = {};
+              for (let i = 1; i < lines.length; i++) {
+                const c = lines[i].split(',').map(s => s.replace(/^"|"$/g, '').trim());
+                const id = c[1];
+                const arrStr = c[5] || '';
+                const depStr = c[6] || '';
+                const holdSec = Number(c[8]) || 0;
+                if (id && (arrStr || depStr)) {
+                  const arrS = arrStr ? parseTimeToSec(arrStr) : undefined;
+                  const depS = depStr ? parseTimeToSec(depStr) : arrS;
+                  pe[id] = {
+                    actualArrSec: arrS, arrTimeStr: arrStr || undefined,
+                    actualDepSec: depS, depTimeStr: depStr || arrStr,
+                    actualSec: depS ?? arrS, timeStr: depStr || arrStr,
+                    holdSec, source: c[9] || 'csv'
+                  };
+                }
+              }
+              state.log.importedLog = {
+                fileName: file.name, tripName: file.name, startedAt: '',
+                passEvents: pe, speedSamples: []
+              };
+            } else {
+              throw new Error('未対応のCSVヘッダ形式です');
+            }
+          }
+          renderLogPanel();
+          showToast(`過去ログ「${file.name}」を読み込みました`);
+        } catch (err) {
+          showToast('ログ読込エラー: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
     function computeSpeedStats(samples) {
-      if (!samples.length) return null;
-      const arr = samples.map(s => s.speedKmh).sort((a, b) => a - b);
+      if (!samples || !samples.length) return null;
+      const arr = samples.map(s => s.speedKmh).filter(v => !isNaN(v)).sort((a, b) => a - b);
+      if (!arr.length) return null;
       const n = arr.length;
       const sum = arr.reduce((a, b) => a + b, 0);
       const mean = sum / n;
@@ -2561,14 +3049,68 @@
       return { n, mean, median, sd, cv, min: arr[0], max: arr[n - 1], q1, q3, iqr: q3 - q1 };
     }
 
+    /**
+     * 区間ごとの詳細統計解析ロジック（Ver 0.80）
+     */
+    function computeSectionStats(rows, passEvents, speedSamples) {
+      const segs = [];
+      for (let i = 0; i < rows.length - 1; i++) {
+        const a = rows[i], b = rows[i + 1];
+        const distKm = b.distKm || 0;
+        const planSec = Math.max(0, b.planArrSec - a.planDepSec);
+
+        const evA = passEvents[a.node.id];
+        const evB = passEvents[b.node.id];
+        const tA = evA ? (evA.actualDepSec ?? evA.actualSec) : null;
+        const tB = evB ? (evB.actualArrSec ?? evB.actualSec) : null;
+        const actSec = (tA != null && tB != null && tB >= tA) ? (tB - tA) : null;
+        const deltaSec = (actSec != null) ? (actSec - planSec) : null;
+        const apparentSpd = (actSec != null && actSec > 0 && distKm > 0) ? (distKm / (actSec / 3600)) : null;
+
+        // 該当区間に属するGPS速度サンプル抽出
+        const kpA = a.node.effKp ?? a.node.kp ?? 0;
+        const kpB = b.node.effKp ?? b.node.kp ?? 0;
+        const loKp = Math.min(kpA, kpB), hiKp = Math.max(kpA, kpB);
+        const segSamples = speedSamples.filter(s => {
+          if (s.phase === 'approach') return false;
+          if (s.segmentId === `${a.node.id}__${b.node.id}`) return true;
+          if (s.section === `${a.node.name}→${b.node.name}` || s.section === b.node.name) return true;
+          if (s.lat != null && s.lon != null && a.node.lat != null && b.node.lat != null) {
+            const dx = b.node.lon - a.node.lon, dy = b.node.lat - a.node.lat;
+            const len2 = dx * dx + dy * dy || 1e-9;
+            const t = ((s.lon - a.node.lon) * dx + (s.lat - a.node.lat) * dy) / len2;
+            const dLine = haversineKm(s.lat, s.lon, a.node.lat + Math.max(0, Math.min(1, t)) * dy, a.node.lon + Math.max(0, Math.min(1, t)) * dx);
+            return t >= -0.02 && t <= 1.02 && dLine <= 0.6;
+          }
+          return s.kp >= loKp && s.kp <= hiKp;
+        });
+
+        const st = computeSpeedStats(segSamples);
+        segs.push({
+          idx: i + 1,
+          fromName: a.node.displayName || a.node.name,
+          toName: b.node.displayName || b.node.name,
+          distKm,
+          limit: b.limit,
+          planSec,
+          actSec,
+          deltaSec,
+          apparentSpd,
+          sampleStats: st
+        });
+      }
+      return segs;
+    }
+
     function generateDemoLog() {
       computeSchedule();
+      state.log.importedLog = null;
       state.log.startedAt = new Date().toISOString();
       state.log.speedSamples = [];
       state.log.passEvents = {};
       const rows = state.computedRows;
       rows.forEach((r, i) => {
-        const jitter = Math.round((Math.random() - 0.45) * 45);
+        const jitter = Math.round((Math.random() - 0.45) * 40);
         const sec = r.planDepSec + jitter;
         state.log.passEvents[r.node.id] = {
           actualSec: sec, timeStr: formatHHMMSS(sec),
@@ -2578,15 +3120,22 @@
           holdSec: r.isStop ? r.stopMin * 60 : 0, source: 'demo'
         };
         if (i > 0) {
+          const prv = rows[i - 1];
           const cnt = Math.max(8, Math.round(r.distKm * 3));
           for (let k = 0; k < cnt; k++) {
-            const u = (Math.random() + Math.random() + Math.random() - 1.5) * 6;
-            const spd = Math.max(40, Math.min(135, r.runSpd - 3 + u));
+            const frac = k / cnt;
+            const u = (Math.random() + Math.random() + Math.random() - 1.5) * 5;
+            const spd = Math.max(40, Math.min(130, r.runSpd - 2 + u));
+            const lat = (prv.node.lat != null && r.node.lat != null) ? prv.node.lat + (r.node.lat - prv.node.lat) * frac : null;
+            const lon = (prv.node.lon != null && r.node.lon != null) ? prv.node.lon + (r.node.lon - prv.node.lon) * frac : null;
             state.log.speedSamples.push({
               ts: new Date().toISOString(), time: formatHHMMSS(r.planArrSec - (cnt - k) * 5),
-              speedKmh: Number(spd.toFixed(1)), cumDist: Number((r.cumDist - r.distKm * (1 - k / cnt)).toFixed(1)),
-              kp: r.node.effKp ?? r.node.kp ?? 0, section: r.node.name, limit: r.limit,
-              lat: r.node.lat, lon: r.node.lon, source: 'demo'
+              speedKmh: Number(spd.toFixed(1)), cumDist: Number((r.cumDist - r.distKm * (1 - frac)).toFixed(1)),
+              kp: Number(((prv.node.effKp ?? prv.node.kp) + ((r.node.effKp ?? r.node.kp) - (prv.node.effKp ?? prv.node.kp)) * frac).toFixed(1)),
+              section: `${prv.node.name}→${r.node.name}`,
+              segmentId: `${prv.node.id}__${r.node.id}`,
+              phase: 'mainline',
+              limit: r.limit, lat, lon, source: 'demo'
             });
           }
         }
@@ -2608,6 +3157,7 @@
       state.log.speedSamples = [];
       state.log.passEvents = {};
       state.log.startedAt = null;
+      state.log.importedLog = null;
       if (btn) btn.textContent = '🗑 消去';
       renderLogPanel();
       renderStaff();
@@ -2616,12 +3166,23 @@
 
     function renderLogPanel() {
       computeSchedule();
-      const samples = state.log.speedSamples;
+      const ds = getActiveLogDataset();
+      const samples = ds.speedSamples;
+      const passEvents = ds.passEvents;
       const st = computeSpeedStats(samples);
+
       const statusEl = document.getElementById('log-status-text');
       if (statusEl) {
-        statusEl.textContent = `${state.log.recording ? '● 記録中' : '待機中'} / 速度サンプル: ${samples.length}件 / 打刻地点: ${Object.keys(state.log.passEvents).length}件`;
+        statusEl.textContent = `${state.log.recording ? '● 記録中' : '待機中'} / 速度サンプル: ${samples.length}件 / 打刻地点: ${Object.keys(passEvents).length}件`;
       }
+      const badgeEl = document.getElementById('loaded-log-badge');
+      const restoreBtn = document.getElementById('btn-restore-live-log');
+      if (badgeEl) {
+        badgeEl.textContent = ds.isImported
+          ? `📁 過去ログ表示中：${ds.fileName}（${ds.tripName}）`
+          : `🟢 現在表示中：リアルタイム走行データ`;
+      }
+      if (restoreBtn) restoreBtn.classList.toggle('hidden', !ds.isImported);
 
       const grid = document.getElementById('log-stats-grid');
       if (st) {
@@ -2632,7 +3193,7 @@
           <div class="bg-white p-2.5 rounded-xl border border-gray-200"><div class="text-[11px] text-gray-500 font-bold">Q1–Q3 (IQR)</div><div class="text-lg font-black dia-num">${st.q1.toFixed(1)}–${st.q3.toFixed(1)} (${st.iqr.toFixed(1)})</div></div>
         `;
       } else {
-        grid.innerHTML = `<div class="col-span-4 bg-white p-4 rounded-xl border border-gray-200 text-center text-xs text-gray-500">まだ速度データがありません。「🧪 テスト用ログ生成」またはGPS記録で統計が表示されます。</div>`;
+        grid.innerHTML = `<div class="col-span-4 bg-white p-4 rounded-xl border border-gray-200 text-center text-xs text-gray-500">まだ速度データがありません。「🧪 テストログ生成」または過去JSON/CSVアップロードで統計・ダイヤグラムが表示されます。</div>`;
       }
 
       const byLim = {};
@@ -2642,10 +3203,54 @@
         return `${l}規制:${avg.toFixed(1)}`;
       }).join(' / ');
 
+      // 道路版運転ダイヤグラム描画
+      drawDiagram(state.computedRows, passEvents, samples);
+      // 速度分布ヒストグラム描画
       drawHistogram(samples, st);
 
+      // 区間ごとの詳細統計解析テーブル
+      const segStats = computeSectionStats(state.computedRows, passEvents, samples);
+      const segRowsHtml = segStats.map(sg => {
+        const planM = `${Math.floor(sg.planSec/60)}:${pad2(Math.round(sg.planSec%60))}`;
+        const actM = sg.actSec != null ? `${Math.floor(sg.actSec/60)}:${pad2(Math.round(sg.actSec%60))}` : '--:--';
+        const dTxt = sg.deltaSec != null ? formatDeltaSec(sg.deltaSec) : '-';
+        const appTxt = sg.apparentSpd != null ? `${sg.apparentSpd.toFixed(1)}` : '-';
+        const gpsMean = sg.sampleStats ? `${sg.sampleStats.mean.toFixed(1)}` : '-';
+        const gpsMed = sg.sampleStats ? `${sg.sampleStats.median.toFixed(1)}` : '-';
+        const gpsSd = sg.sampleStats ? `${sg.sampleStats.sd.toFixed(1)}` : '-';
+        const gpsMax = sg.sampleStats ? `${sg.sampleStats.max.toFixed(1)}` : '-';
+        return `
+          <tr>
+            <td class="p-1.5 border text-left font-bold whitespace-nowrap">${esc(sg.fromName)} → ${esc(sg.toName)}</td>
+            <td class="p-1.5 border text-center dia-num nowrap-cell">${sg.distKm.toFixed(1)}k</td>
+            <td class="p-1.5 border text-center dia-num nowrap-cell">${sg.limit}</td>
+            <td class="p-1.5 border text-center dia-num nowrap-cell">${planM}</td>
+            <td class="p-1.5 border text-center dia-num font-bold nowrap-cell">${actM}</td>
+            <td class="p-1.5 border text-center dia-num font-bold nowrap-cell ${sg.deltaSec!=null && sg.deltaSec>15 ? 'text-rose-600' : 'text-emerald-700'}">${dTxt}</td>
+            <td class="p-1.5 border text-center dia-num font-bold nowrap-cell">${appTxt}</td>
+            <td class="p-1.5 border text-center dia-num font-bold text-sky-700 nowrap-cell">${gpsMean}</td>
+            <td class="p-1.5 border text-center dia-num nowrap-cell">${gpsMed}</td>
+            <td class="p-1.5 border text-center dia-num nowrap-cell">${gpsSd} / ${gpsMax}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('log-section-stats-wrap').innerHTML = `
+        <table class="w-full text-xs border-collapse">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="p-1.5 border">区間</th><th class="p-1.5 border">距離</th><th class="p-1.5 border">規制</th>
+              <th class="p-1.5 border">計画時分</th><th class="p-1.5 border">実測時分</th><th class="p-1.5 border">差分</th>
+              <th class="p-1.5 border">区間平均</th><th class="p-1.5 border">GPS平均</th><th class="p-1.5 border">GPS中央</th><th class="p-1.5 border">SD / 最高</th>
+            </tr>
+          </thead>
+          <tbody>${segRowsHtml}</tbody>
+        </table>
+      `;
+
+      // 地点別 通過・着発実績テーブル
       const trs = state.computedRows.map(r => {
-        const ev = state.log.passEvents[r.node.id];
+        const ev = passEvents[r.node.id];
         const delta = ev ? (ev.actualSec - (r.isDest ? r.planArrSec : r.planDepSec)) : null;
         const holdTxt = ev && ev.holdSec > 0 ? `${Math.floor(ev.holdSec/60)}分${pad2(ev.holdSec%60)}秒` : '-';
         return `
@@ -2668,12 +3273,172 @@
       `;
     }
 
+    // =========================================================================
+    // 13. 道路版運転ダイヤグラム描画（縦軸：キロ程・停車場 ／ 横軸：時刻）
+    // =========================================================================
+    function toggleDiagramInvert() {
+      state.log.diagramInvert = !state.log.diagramInvert;
+      renderLogPanel();
+    }
+
+    function exportDiagramPNG() {
+      const canvas = document.getElementById('diagram-canvas');
+      if (!canvas) return;
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `highway_diagram_${Date.now()}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      showToast('運転ダイヤグラムをPNG保存しました');
+    }
+
+    function drawDiagram(rows, passEvents, samples) {
+      const canvas = document.getElementById('diagram-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const W = Math.max(320, rect.width || 680);
+      const H = Math.max(260, rect.height || 300);
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      if (!rows || rows.length < 2) return;
+
+      // 時刻レンジの決定（計画スジと実績スジの両方を包含）
+      const allTimes = [];
+      rows.forEach(r => {
+        allTimes.push(r.planArrSec, r.planDepSec);
+        const ev = passEvents[r.node.id];
+        if (ev) {
+          if (ev.actualArrSec != null) allTimes.push(ev.actualArrSec);
+          if (ev.actualDepSec != null) allTimes.push(ev.actualDepSec);
+          if (ev.actualSec != null) allTimes.push(ev.actualSec);
+        }
+      });
+      const minT = Math.floor((Math.min(...allTimes) - 120) / 300) * 300;
+      const maxT = Math.ceil((Math.max(...allTimes) + 120) / 300) * 300;
+      const spanT = Math.max(600, maxT - minT);
+
+      const padL = 88, padR = 18, padT = 22, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxDist = Math.max(1, state.totalDist);
+      const inv = !!state.log.diagramInvert;
+
+      const xOfT = t => padL + ((t - minT) / spanT) * plotW;
+      const yOfDist = d => {
+        const ratio = Math.max(0, Math.min(1, d / maxDist));
+        return inv ? (padT + plotH - ratio * plotH) : (padT + ratio * plotH);
+      };
+
+      // 背景グリッド（縦線：時刻目盛り）
+      const stepSec = spanT <= 3600 ? 300 : (spanT <= 7200 ? 600 : 900);
+      ctx.font = '10px sans-serif';
+      for (let t = minT; t <= maxT; t += stepSec) {
+        const x = xOfT(t);
+        const isHour = (t % 3600) === 0;
+        ctx.strokeStyle = isHour ? '#94a3b8' : '#e2e8f0';
+        ctx.lineWidth = isHour ? 1.3 : 0.8;
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+        ctx.fillStyle = '#475569'; ctx.textAlign = 'center';
+        ctx.fillText(formatHHMM(t), x, H - 8);
+      }
+
+      // 横線（停車場・キロ程ライン）
+      let lastLabelY = -999;
+      rows.forEach((r, idx) => {
+        const y = yOfDist(r.cumDist);
+        const isMajor = r.isOrigin || r.isDest || r.isStop || r.node.type === 'JCT';
+        ctx.strokeStyle = isMajor ? '#cbd5e1' : '#f1f5f9';
+        ctx.lineWidth = isMajor ? 1.1 : 0.7;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+
+        if (isMajor || Math.abs(y - lastLabelY) >= 15) {
+          lastLabelY = y;
+          ctx.fillStyle = r.isStop ? '#b45309' : (isMajor ? '#0f172a' : '#64748b');
+          ctx.font = isMajor ? 'bold 10px sans-serif' : '9px sans-serif';
+          ctx.textAlign = 'right';
+          const shortName = r.node.name.replace(/スマートIC|PA \/ SIC|SA \/ SIC/g, '').slice(0, 7);
+          ctx.fillText(shortName, padL - 4, y + 3);
+        }
+      });
+
+      // 1) 計画スジ（緑・実線）
+      ctx.strokeStyle = '#16a34a';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      rows.forEach((r, idx) => {
+        const y = yOfDist(r.cumDist);
+        if (idx === 0) {
+          ctx.moveTo(xOfT(r.planDepSec), y);
+        } else {
+          ctx.lineTo(xOfT(r.planArrSec), y);
+          if (r.planDepSec > r.planArrSec) {
+            ctx.lineTo(xOfT(r.planDepSec), y); // SA/PA停車は水平線
+          }
+        }
+      });
+      ctx.stroke();
+
+      // 計画スジの停車点マーカー
+      rows.forEach(r => {
+        if (r.isOrigin || r.isDest || r.isStop) {
+          const y = yOfDist(r.cumDist);
+          ctx.fillStyle = '#16a34a';
+          ctx.beginPath(); ctx.arc(xOfT(r.planArrSec), y, 3.2, 0, Math.PI * 2); ctx.fill();
+          if (r.isStop) {
+            ctx.beginPath(); ctx.arc(xOfT(r.planDepSec), y, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      });
+
+      // 2) 実績スジ（青・太線／通過・着発イベント結線）
+      const actPts = [];
+      rows.forEach(r => {
+        const ev = passEvents[r.node.id];
+        if (!ev) return;
+        const y = yOfDist(r.cumDist);
+        if (ev.actualArrSec != null && ev.actualDepSec != null && ev.actualDepSec > ev.actualArrSec) {
+          actPts.push({ x: xOfT(ev.actualArrSec), y, t: ev.actualArrSec, r, kind: 'arr' });
+          actPts.push({ x: xOfT(ev.actualDepSec), y, t: ev.actualDepSec, r, kind: 'dep' });
+        } else {
+          const t = ev.actualDepSec ?? ev.actualArrSec ?? ev.actualSec;
+          if (t != null) actPts.push({ x: xOfT(t), y, t, r, kind: 'pass' });
+        }
+      });
+
+      if (actPts.length >= 2) {
+        ctx.save();
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([6, 3]);
+        ctx.beginPath();
+        actPts.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        actPts.forEach(pt => {
+          ctx.fillStyle = '#1d4ed8';
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.6, 0, Math.PI * 2); ctx.fill();
+        });
+      } else {
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('※打刻または過去ログ読込で実績スジ（青線）を重ね描きします', padL + plotW - 4, padT + 14);
+      }
+    }
+
     function drawHistogram(samples, st) {
       const canvas = document.getElementById('hist-canvas');
       if (!canvas) return;
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
-      const W = Math.max(280, rect.width || 600), H = 220;
+      const W = Math.max(280, rect.width || 600), H = 208;
       canvas.width = W * dpr; canvas.height = H * dpr;
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
@@ -2722,17 +3487,19 @@
     }
 
     function exportSpeedSamplesCSV() {
+      const ds = getActiveLogDataset();
       const header = 'timestamp,time,speed_kmh,cum_dist_km,kp,section,speed_limit,lat,lon,source\n';
-      const body = state.log.speedSamples.map(s =>
+      const body = ds.speedSamples.map(s =>
         `${s.ts},${s.time},${s.speedKmh},${s.cumDist},${s.kp},"${s.section}",${s.limit},${s.lat??''},${s.lon??''},${s.source}`
       ).join('\n');
       downloadTextFile(`speed_samples_${Date.now()}.csv`, '\uFEFF' + header + body, 'text/csv;charset=utf-8');
     }
 
     function exportPassEventsCSV() {
+      const ds = getActiveLogDataset();
       const header = 'idx,id,name,kp,plan_time,actual_arr,actual_dep,delta_sec,hold_sec,source\n';
       const body = state.computedRows.map(r => {
-        const ev = state.log.passEvents[r.node.id];
+        const ev = ds.passEvents[r.node.id];
         const plan = r.isDest ? r.planArrSec : r.planDepSec;
         const delta = ev ? Math.round(ev.actualSec - plan) : '';
         return `${r.idx+1},${r.node.id},"${r.node.name}",${r.node.effKp ?? r.node.kp},${formatHHMMSS(plan)},${ev?.arrTimeStr||''},${ev?.depTimeStr||ev?.timeStr||''},${delta},${ev?.holdSec||0},${ev?.source||''}`;
@@ -2740,20 +3507,32 @@
       downloadTextFile(`pass_events_${Date.now()}.csv`, '\uFEFF' + header + body, 'text/csv;charset=utf-8');
     }
 
+    function exportSectionStatsCSV() {
+      const ds = getActiveLogDataset();
+      const segs = computeSectionStats(state.computedRows, ds.passEvents, ds.speedSamples);
+      const header = 'seq,from,to,dist_km,limit_kmh,plan_sec,actual_sec,delta_sec,apparent_avg_kmh,gps_n,gps_mean_kmh,gps_median_kmh,gps_sd,gps_max_kmh\n';
+      const body = segs.map(s => {
+        const st = s.sampleStats;
+        return `${s.idx},"${s.fromName}","${s.toName}",${s.distKm.toFixed(1)},${s.limit},${Math.round(s.planSec)},${s.actSec!=null?Math.round(s.actSec):''},${s.deltaSec!=null?Math.round(s.deltaSec):''},${s.apparentSpd!=null?s.apparentSpd.toFixed(1):''},${st?st.n:0},${st?st.mean.toFixed(1):''},${st?st.median.toFixed(1):''},${st?st.sd.toFixed(2):''},${st?st.max.toFixed(1):''}`;
+      }).join('\n');
+      downloadTextFile(`section_stats_${Date.now()}.csv`, '\uFEFF' + header + body, 'text/csv;charset=utf-8');
+    }
+
     function exportFullLogJSON() {
+      const ds = getActiveLogDataset();
       const data = {
-        version: '0.71a', dbVersion: window.HWY_DB_META?.version || 'LOCAL',
-        tripName: document.getElementById('inp-trip-name').value,
-        startedAt: state.log.startedAt,
-        stats: computeSpeedStats(state.log.speedSamples),
-        passEvents: state.log.passEvents,
-        speedSamples: state.log.speedSamples
+        version: '0.80', dbVersion: window.HWY_DB_META?.version || 'LOCAL',
+        tripName: ds.tripName,
+        startedAt: ds.startedAt,
+        stats: computeSpeedStats(ds.speedSamples),
+        passEvents: ds.passEvents,
+        speedSamples: ds.speedSamples
       };
       downloadTextFile(`highway_log_${Date.now()}.json`, JSON.stringify(data, null, 2), 'application/json');
     }
 
     // =========================================================================
-    // 12. OFP RAW DATA 生成
+    // 14. OFP RAW DATA 生成
     // =========================================================================
     function renderOfpRaw() {
       computeSchedule();
@@ -2767,7 +3546,7 @@
 
       const out = [
         '================================================================================',
-        `HIGHWAY OFP RAW DATA [VER 0.71A / DB ${window.HWY_DB_META?.version || 'LOCAL'}]  TRIP: ${tripName}`,
+        `HIGHWAY OFP RAW DATA [VER 0.80 / DB ${window.HWY_DB_META?.version || 'LOCAL'}]  TRIP: ${tripName}`,
         `ROUTE : ${orig.node.code}(${orig.node.displayName || orig.node.name}) -> ${dest.node.code}(${dest.node.displayName || dest.node.name})`,
         `DIST  : ${state.totalDist.toFixed(1)}KM   EET: ${eetH}:${eetM}:${eetS}   AVG GS: ${state.avgSpeed.toFixed(1)}KM/H   STOPS: ${state.stopCount}(${state.totalStopMin}M)`,
         '--------------------------------------------------------------------------------',
@@ -2794,7 +3573,18 @@
 
     function copyOfpRaw() {
       const txt = document.getElementById('ofp-raw-pre')?.textContent || '';
-      navigator.clipboard?.writeText(txt).then(() => showToast('OFP RAWをコピーしました'));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('OFP RAWをコピーしました')).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    }
+
+    function fallbackCopy(txt) {
+      const ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('OFP RAWをコピーしました'); } catch (e) {}
+      ta.remove();
     }
 
     function downloadOfpRaw() {
@@ -2803,7 +3593,7 @@
     }
 
     // =========================================================================
-    // 13. 初期化
+    // 15. 初期化 ＆ 1秒周期クロック・自動距離進行タイマー
     // =========================================================================
     function init() {
       const today = new Date();
@@ -2812,11 +3602,15 @@
       loadDatabaseFromGlobals();
       populateHighwaySelects();
 
-      if (HIGHWAYS.tohoku && NODE_MAP.th_taiwa && NODE_MAP.th_mizusawa) {
-        document.getElementById('sel-from-hwy').value = 'tohoku'; populatePointSelect('from');
-        document.getElementById('sel-from-pt').value = 'th_taiwa';
-        document.getElementById('sel-to-hwy').value = 'tohoku'; populatePointSelect('to');
-        document.getElementById('sel-to-pt').value = 'th_mizusawa';
+      const restored = loadSavedAppState();
+      if (!restored) {
+        // 初回起動デフォルトはプライバシー配慮のため仙台宮城発着サンプルに設定（夏油シャトルはプリセット維持）
+        if (HIGHWAYS.tohoku && NODE_MAP.th_sendai_m && NODE_MAP.th_morioka_s) {
+          document.getElementById('sel-from-hwy').value = 'tohoku'; populatePointSelect('from');
+          document.getElementById('sel-from-pt').value = 'th_sendai_m';
+          document.getElementById('sel-to-hwy').value = 'tohoku'; populatePointSelect('to');
+          document.getElementById('sel-to-pt').value = 'th_morioka_s';
+        }
       }
 
       applyDeviceShellWidth();
@@ -2836,9 +3630,19 @@
         if (currentTab === 'log') renderLogPanel();
       });
 
+      // 1秒周期更新（常時デジタル時計・TIMS時計・手動モード自動キロ程＆残距離進行）
       setInterval(() => {
-        const clk = document.getElementById('tims-live-clock');
-        if (clk) clk.textContent = formatHHMMSS(getNowSec());
+        const nowStr = formatHHMMSS(getNowSec());
+        const msClk = document.getElementById('ms-live-clock');
+        const topClk = document.getElementById('topbar-clock');
+        const timsClk = document.getElementById('tims-live-clock');
+        if (msClk) msClk.textContent = nowStr;
+        if (topClk) topClk.textContent = nowStr;
+        if (timsClk) timsClk.textContent = nowStr;
+
+        if (!state.gps.enabled && state.manual.enabled) {
+          updateAlwaysTelemetry();
+        }
       }, 1000);
     }
 
