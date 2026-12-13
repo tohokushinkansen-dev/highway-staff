@@ -3,7 +3,7 @@
 鉄道の運転士用時刻表（スタフ）・運転情報画面（TIMS / CAST）および航空機のナビゲーションログ（CDU / OFP）の視認性と運用思想を高速道路走行向けに再構成した、Webベースの電子運転時刻表アプリです。
 
 * **公開URL（GitHub Pages）**: `https://tohokushinkansen-dev.github.io/highway-staff/`
-* **現行バージョン**: 本体 `Ver 0.81` / 道路データベース `2026.12-P3a`
+* **現行バージョン**: 本体 `Ver 0.81b` / 道路データベース `2026.12-P3a`
 * **開発**: Google Gemini との対話により設計・実装
 
 ---
